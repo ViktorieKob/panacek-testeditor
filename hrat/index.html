@@ -1,0 +1,167 @@
+<!doctype html><html lang="cs"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"><script src="guest.js"></script><style>#account-button,#pause-map,[data-go="map"]{display:none!important}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Panáček a stín</title><meta name="theme-color" content="#19162b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Panáček a stín"><link rel="apple-touch-icon" href="assets/menu/app-icon.webp"><link rel="stylesheet" href="game.css?v=wardrobe-details-2-checkpoint-conflict-1"><link rel="stylesheet" href="/panacek-testeditor/hrat/completion.css?v=130"><link rel="stylesheet" href="/panacek-testeditor/hrat/sign-card.css?v=293"><link rel="stylesheet" href="/panacek-testeditor/hrat/game-picker.css?v=1"><link rel="stylesheet" href="/panacek-testeditor/hrat/game-keyboard.css?v=1"><script src="training-english.js?v=1"></script><script src="game-locale-data.js?v=wardrobe-details-2"></script><script src="game-locale.js?v=checkpoint-conflict-1"></script><link rel="stylesheet" href="/panacek-testeditor/hrat/scene-art.css?v=1"><link rel="stylesheet" href="/panacek-testeditor/hrat/ps-in-app-select.css?v=1"><script src="/panacek-testeditor/hrat/ps-in-app-select.js?v=1" defer></script></head><body>
+<main id="shell">
+<section id="home"><div class="menu"><h1><img class="game-logo-cs" src="assets/menu/logo.webp" alt="Panáček a stín"><span class="game-logo-en"><span class="game-logo-mascots" aria-hidden="true"><img src="assets/menu/logo.webp" alt=""></span><span class="game-logo-wordmark">Little Guy<br>and the Shadow</span></span></h1><div class="account-start"><button class="gold" id="account-button" type="button" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Přihlásit se</span></button><button id="continue-game"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8z"/></svg><span>Spustit výcvik</span></button></div><p id="continue-status" role="status" hidden></p><nav><button data-go="map"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/></svg>Mapa</button><button data-go="closet"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 1 2 2v3L3 17q-2 2 1 3h16q3-1 1-3l-9-7"/></svg>Šatna</button><button data-go="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6l1 3 3 1 2 4-2 2v3l-3 2-1 3H9l-1-3-3-2v-3l-2-2 2-4 3-1z M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0"/></svg>Nastavení</button></nav></div><div class="hero-art" aria-hidden="true"></div><div class="game-language" data-game-language role="group" aria-label="Jazyk hry"><button type="button" lang="cs" data-language="cs" aria-label="Čeština" aria-pressed="true">CZ</button><button type="button" lang="en" data-language="en" aria-label="English" aria-pressed="false">EN</button></div></section>
+<section id="map" hidden><header><button data-go="home" aria-label="Zpět">←</button><h2>Mapa</h2><select id="map-world" aria-label="Svět na mapě" hidden></select></header><p id="map-status" role="status" hidden></p><div class="map-board">
+  <div class="map-scroll" id="map-scroll" aria-label="Trasa levelů">
+    <div class="map-track" id="map-track">
+      <svg class="map-line" aria-hidden="true" viewBox="0 0 1100 100" preserveAspectRatio="none"><path d="M0 72 Q24 72 50 50 T150 50 T250 50 T350 50 T450 50 T550 50 T650 50 T750 50 T850 50 T950 50 Q1000 73 1050 50"/></svg>
+    </div>
+  </div>
+  <button class="map-arrow map-prev" id="map-prev" aria-label="Předchozí místa">‹</button>
+  <button class="map-arrow map-next" id="map-next" aria-label="Další místa">›</button>
+</div>
+</section>
+<section id="settings" hidden><header><button data-go="home" aria-label="Zpět">←</button><h2>Nastavení</h2></header><div class="settings-grid"><article><h3>Zvuk</h3><label>Efekty <input id="effects" type="range" min="0" max="100" value="80"><output id="volume">80 %</output></label>
+  <label>Prostředí <input id="sound-ambient" type="range" min="0" max="100" value="65"><output id="sound-ambient-value">65 %</output></label>
+  <label>Počasí <input id="sound-weather" type="range" min="0" max="100" value="17"><output id="sound-weather-value">17 %</output></label>
+  <label>Hudba <input id="sound-music" type="range" min="0" max="100" value="36"><output id="sound-music-value">36 %</output></label></article><article><h3>Zobrazení a ovládání</h3><label>Omezit animace <input id="motion" type="checkbox"></label><button type="button" class="settings-action" data-open-control-guide>Jak se hraje <span aria-hidden="true">›</span></button><button class="settings-action" data-go="control-layout">Upravit dotyková tlačítka <span aria-hidden="true">›</span></button></article></div></section>
+<section id="control-layout" hidden aria-label="Úprava dotykových tlačítek">
+  <div id="layout-preview" class="touch" aria-label="Náhled herního ovládání"></div>
+  <div class="layout-toolbar">
+    <button data-go="settings" aria-label="Zpět bez uložení">←</button>
+    <label id="layout-label">Vyber a přetáhni tlačítko <input id="layout-size" type="range" min="40" max="90" disabled aria-label="Velikost vybraného tlačítka"></label>
+    <label class="layout-availability"><input id="layout-available-only" type="checkbox"> Jen dostupné akce</label>
+    <button id="layout-reset">Výchozí</button>
+    <button id="layout-save" class="gold">Uložit</button>
+    <output id="layout-status" role="status" hidden></output>
+  </div>
+</section>
+<section id="closet" hidden><header><button id="closet-back" data-go="home" aria-label="Zpět">←</button><h2>Šatna</h2></header><div class="wardrobe"><div class="doll-stage">
+  <div class="doll-preview"><canvas id="doll" width="210" height="230" role="img" aria-label="Panáček zepředu"></canvas></div>
+  <div id="doll-views" class="doll-views" role="group" aria-label="Pohled na panáčka">
+    <button type="button" data-facing="-1" aria-pressed="false">Zleva</button>
+    <button type="button" data-facing="0" aria-pressed="true">Zepředu</button>
+    <button type="button" data-facing="1" aria-pressed="false">Zprava</button>
+    <button type="button" data-facing="2" aria-pressed="false">Zezadu</button>
+  </div>
+</div><div class="closet-panel"><div><div id="wardrobe-switch"><button id="puppet-tab" type="button" aria-pressed="true">Panáček</button><button id="shadow-tab" type="button" aria-pressed="false">Stín</button></div><div id="parts"></div></div><div id="closet-colors"><div class="closet-color-heading"><p id="closet-color-label">Vyber kus oblečení</p>
+  <div id="closet-color-channels" role="group" aria-label="Upravit barvu" hidden>
+    <button id="closet-base-color" type="button" aria-pressed="true">Základ</button>
+    <button id="closet-detail-color" type="button" aria-pressed="false">Detail</button>
+  </div>
+</div><div id="closet-swatches" role="group" aria-labelledby="closet-color-label"></div></div><div id="options"></div><footer><small id="outfit-status" role="status"></small><button id="remove-item">Sundat</button> <button class="gold" id="save-outfit">Uložit outfit</button></footer></div></div></section>
+<section id="play" hidden><canvas data-art-loading="true" id="world" tabindex="-1" aria-label="Herní plocha"></canvas><div data-art-overlay role="status">Načítám grafiku…</div><aside id="first-tutorial-card" hidden aria-label="Výcvik ovládání">
+      <strong id="first-tutorial-title" aria-live="polite"></strong>
+      <kbd id="first-tutorial-key" hidden></kbd>
+      <p id="first-tutorial-text"></p>
+    </aside><div class="hud"><output id="lives"></output><output id="element-status" hidden></output><button type="button" id="level-overview" aria-pressed="false" title="Přepnout náhled (M)">Celý level</button><div class="play-pockets">
+<button type="button" class="play-pocket" data-pocket="gear" aria-label="Pomůcky" title="Pomůcky" aria-haspopup="dialog" aria-controls="play-pocket"><svg class="pocket-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12c5 3 13 3 18 0m-9 1v3"/></svg><span class="pocket-slots" aria-hidden="true" hidden></span></button>
+<button type="button" class="play-pocket" data-pocket="collectibles" aria-label="Sběratelské předměty" title="Sběratelské předměty" aria-haspopup="dialog" aria-controls="play-pocket"><svg class="pocket-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3.2 5.6 6.3 1.3-4.3 4.7.7 6.4-5.9-2.7-5.9 2.7.7-6.4-4.3-4.7 6.3-1.3z"/></svg><span class="pocket-slots" aria-hidden="true" hidden></span></button>
+</div></div>
+<dialog id="play-pocket" aria-labelledby="play-pocket-title">
+  <div class="pocket-heading"><h3 id="play-pocket-title"></h3><button type="button" id="close-pocket" aria-label="Zavřít" autofocus>×</button></div>
+  <p id="play-pocket-empty" hidden></p>
+  <ul id="play-pocket-items"></ul>
+</dialog><div class="touch"><span><button data-key="left" aria-label="Doleva">←</button><button data-key="right" aria-label="Doprava">→</button></span><span><button type="button" data-key="slide" aria-label="Skluz" title="Skluz"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="15.5" cy="5.6" r="2"/><path d="m13.3 9-4.1 3.2-3.8 1.4m3.8-1.4 4.1 3.1 6.1 1.4M9.2 12.2 7.4 16l-3.9 1.2M3 21h18M2 9h5"/></svg></button><button data-key="down" aria-label="Krčení">↓</button><button data-key="switch" aria-label="Přepnout panáčka a stín" title="Přepnout panáčka a stín">⇄</button><button type="button" data-key="climb" hidden aria-label="Šplhat" aria-pressed="false" title="Šplhat / pustit lano (W)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3c-3 3-3 6 0 8l9 5a2.8 2.8 0 0 1-3 4.7l-4-2.3a3 3 0 0 1 3-5.2l3 1.7M10 3c-3 2-3 4-1 5l8 4M6.5 9.5l2-2.1M10 11.5l2-2.1M13.5 13.5l2-2.1M16 19l2-2.1"/></svg></button><button data-key="anchor" aria-label="Ukotvit stín" title="Ukotvit stín (T)"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="anchor-pin" d="M12 21s6-6 6-12a6 6 0 0 0-12 0c0 6 6 12 6 12Z"/><circle class="anchor-pin" cx="12" cy="9" r="2"/><path class="anchor-call" d="M19 6h-6a6 6 0 0 0 0 12h5m-2-3 3 3-3 3M5 6l-2 2 2 2"/></svg></button><button data-key="use" aria-label="Použít">✦</button><button data-key="dropHose" aria-label="Položit hadici" title="Položit hadici (R)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h6a3 3 0 1 1-3 3m0 0a2 2 0 1 0 2 2h3m8-3v10m-3-3 3 3 3-3"/></svg></button><button hidden type="button" class="ed-icon" data-key="wand" aria-label="Mávnout kouzelnou hůlkou" title="Mávnout kouzelnou hůlkou (S)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 20 12-12M17 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM6 4v4M4 6h4m12 8v4m-2-2h4"/></svg></button><button hidden type="button" data-key="throw" aria-label="Hodit kamínkem" title="Hodit kamínkem (F)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19c3-10 8-14 16-14m-5-3 6 3-4 5m-8 9 2-2 2 2-1 2H9z"/></svg></button><button data-key="up" aria-label="Skok">↑</button></span></div><div id="play-sign" class="level-sign-card" role="status" hidden></div><output id="switch-notice" role="status" hidden></output>
+<button id="pause-button" type="button" aria-label="Nabídka hry" aria-haspopup="dialog" aria-controls="pause-panel" title="Nabídka hry (Esc)">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg>
+</button>
+<dialog id="pause-panel" aria-labelledby="pause-title">
+  <h3 id="pause-title">Hra pozastavena</h3>
+  <p id="checkpoint-sync" role="status"></p>
+  <div id="pause-actions">
+    <button id="pause-continue" class="gold" type="button">Pokračovat</button>
+    <button id="pause-closet" type="button">Šatna</button>
+    <button type="button" data-open-control-guide>Jak se hraje</button>
+    <button id="pause-checkpoint" type="button" disabled>Zpět od checkpointu</button>
+    <button id="pause-checkpoint-recovery" type="button" hidden>Místní zálohy checkpointu</button>
+    <button id="pause-restart" type="button">Od začátku</button>
+    <button id="pause-map" type="button">Mapa levelů</button>
+    <button id="pause-home" type="button">Hlavní menu</button>
+  </div>
+  <div id="pause-confirm" hidden>
+    <p id="pause-restart-message">Začít level znovu? Uložený checkpoint tohoto levelu se smaže.</p>
+    <button id="pause-restart-yes" type="button">Začít znovu</button>
+    <button id="pause-restart-no" type="button">Zrušit</button>
+  </div>
+</dialog><div id="end" class="completion-overlay" hidden>
+<article class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+<h3 id="result-title" class="result-title" tabindex="-1"></h3><p id="result-level" class="result-level"></p>
+<div id="result-stars" class="result-stars" role="img"></div>
+<div class="result-stats">
+<div><span class="result-icon clock" aria-hidden="true">⏱︎</span><span>Čas<strong id="result-time" class="result-time">00:00</strong></span></div>
+<div><span class="result-icon moon" aria-hidden="true">☾</span><span>Měsíční mince<strong id="result-moons" class="result-moons">0 / 0</strong></span></div>
+<div><span class="result-icon shard" aria-hidden="true"><i></i></span><span>Stínové střepy<strong id="result-shards" class="result-shards">0 / 0</strong></span></div>
+</div>
+<p id="progress-status" role="status" hidden></p><button id="save-progress" hidden>Uložit postup</button>
+<div class="result-actions"><button data-go="map">Mapa</button><button id="result-checkpoint" type="button" hidden>Zpět od checkpointu</button><button id="retry">Od začátku</button><button class="gold" id="next-level" hidden>Další úroveň</button></div>
+</article></div></section>
+<div id="control-guide" role="dialog" aria-modal="true" aria-labelledby="control-guide-title" hidden>
+  <div class="control-guide-panel">
+    <header><h2 id="control-guide-title">Jak se hraje</h2><button type="button" data-guide-close aria-label="Zavřít">×</button></header>
+    <div class="control-guide-content"></div>
+  </div>
+</div>
+</main>
+<dialog id="checkpoint-choice" aria-labelledby="checkpoint-choice-title">
+  <h2 id="checkpoint-choice-title"></h2><p id="checkpoint-choice-description"></p>
+  <div id="checkpoint-choice-actions"></div>
+</dialog>
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <header><h2 id="account-title">Přihlásit se</h2><button id="account-close" type="button" aria-label="Zavřít">×</button></header>
+  <form id="account-form" hidden>
+    <div id="account-name-field" hidden><label for="account-name">Přezdívka</label><input id="account-name" autocomplete="nickname" minlength="2" maxlength="32"></div>
+    <div><label for="account-email">E-mail</label><input id="account-email" type="email" autocomplete="username" required maxlength="254"></div>
+    <div><label for="account-password">Heslo</label><input id="account-password" type="password" autocomplete="current-password" required maxlength="72"></div>
+    <label id="account-import-field" for="account-import-progress" hidden><input id="account-import-progress" type="checkbox" checked> Přenést postup hosta do profilu</label>
+    <p id="account-password-hint" hidden>Alespoň 10 znaků. Přihlašovací údaje si ulož, obnova hesla e-mailem zatím není k dispozici.</p>
+    <button class="gold" id="account-submit" type="submit">Přihlásit se</button>
+    <button id="account-mode" type="button">Vytvořit účet</button>
+    <button id="account-forgot" type="button" hidden>Zapomenuté heslo</button>
+  </form>
+  <form id="account-recovery-form" hidden>
+    <div id="account-recovery-email-row"><label for="account-recovery-email">E-mail herního profilu</label><input id="account-recovery-email" type="email" autocomplete="email" maxlength="254"></div>
+    <div id="account-new-password-row" hidden><label for="account-new-password">Nové heslo</label><input id="account-new-password" type="password" autocomplete="new-password" minlength="10" maxlength="72"></div>
+    <button class="gold" id="account-recovery-submit" type="submit">Poslat odkaz</button>
+    <button id="account-recovery-back" type="button">Zpět k přihlášení</button>
+  </form>
+  <div id="profile-tabs" role="group" aria-label="Můj profil" hidden>
+    <button id="profile-tab" type="button" aria-controls="profile-overview" aria-pressed="true">Přehled</button>
+    <button id="account-tab" type="button" aria-controls="profile-account" aria-pressed="false">Účet</button>
+  </div>
+  <div id="profile-overview" hidden>
+    <div class="profile-character">
+      <button id="profile-closet" type="button" aria-label="Otevřít šatnu"><canvas id="profile-doll" aria-hidden="true"></canvas><span>Šatna</span></button>
+      <strong id="account-signed-in"></strong>
+      <button id="profile-edit" type="button" aria-expanded="false" aria-controls="profile-name-form">Upravit přezdívku</button>
+      <form id="profile-name-form" hidden>
+        <label for="profile-name">Přezdívka</label>
+        <input id="profile-name" autocomplete="nickname" minlength="2" maxlength="32" required>
+        <button type="submit">Uložit</button>
+      </form>
+    </div>
+    <div class="profile-progress">
+      <h3>Postup</h3>
+      <dl class="profile-trophies">
+        <div><canvas data-profile-art="goal" width="160" height="96" aria-hidden="true"></canvas><dt>Dokončené levely</dt><dd id="profile-completed">…</dd></div>
+        <div><canvas data-profile-art="star" width="160" height="96" aria-hidden="true"></canvas><dt>Získané hvězdy</dt><dd id="profile-stars">…</dd></div>
+        <div><canvas data-profile-art="triple" width="160" height="96" aria-hidden="true"></canvas><dt>Levely na 3 hvězdy</dt><dd id="profile-perfect">…</dd></div>
+      </dl>
+      <div class="profile-trail">
+        <canvas data-profile-art="checkpoint" width="120" height="120" aria-hidden="true"></canvas>
+        <div><h3>Rozehraný level</h3><p id="profile-resume-status" role="status">Načítám postup…</p></div>
+        <button id="profile-resume" class="gold" type="button" hidden>Pokračovat</button>
+      </div>
+    </div>
+  </div>
+  <div id="profile-account">
+    <dl id="profile-account-info" hidden>
+      <div><dt>Přihlašovací e-mail</dt><dd id="profile-email"></dd></div>
+      <div id="profile-chatgpt-row"><dt>ChatGPT</dt><dd id="profile-chatgpt-state"></dd></div>
+    </dl>
+  <div class="account-providers">
+    <a id="account-chatgpt" target="_top" href="/signin-with-chatgpt" hidden>Pokračovat přes ChatGPT</a>
+    <button id="account-chatgpt-confirm" type="button" class="gold" hidden>Potvrdit propojení</button>
+    <button id="account-chatgpt-unlink" type="button" hidden>Odpojit ChatGPT</button>
+    <button type="button" data-provider="google" hidden>Pokračovat přes Google</button>
+    <button type="button" data-provider="apple" hidden>Pokračovat přes Apple</button>
+  </div>
+    <div class="profile-account-actions">
+      <button id="account-import" type="button" hidden>Přenést postup hosta</button>
+      <button id="account-logout" type="button" hidden>Odhlásit se</button>
+    </div>
+  </div>
+  <p id="account-status" role="status"></p>
+</dialog>
+<script src="/panacek-testeditor/hrat/game-perf.js?v=terrain-repeat-2"></script><script src="/panacek-testeditor/hrat/scene-art.js?v=qa-light-gate-1"></script><script src="/panacek-testeditor/hrat/play-frame.js?v=pacing-1"></script><script src="wardrobe.js?v=rope-tools-1"></script><script src="props.js?v=wardrobe-details-2"></script><script src="free-play.js?v=camera-stable-3"></script><script src="/panacek-testeditor/hrat/editor-workshop.js?v=functional-tools-2"></script><script src="/panacek-testeditor/hrat/terrain-sprites.js?v=studio-main-replacement-1"></script><script src="editor-blocks.js?v=approved-art-1"></script><script src="/panacek-testeditor/hrat/editor-machines.js?v=rope-transit-1"></script><script src="/panacek-testeditor/hrat/editor-weather.js?v=roles-1"></script><script src="studio-catalog.js?v=studio-v14-contract-1"></script>
+<script src="editor-model.js?v=rope-transit-1"></script><script src="editor-background.js?v=art-ready-2"></script><script src="editor-expansion.js?v=batch-motion-2"></script><script src="/panacek-testeditor/hrat/editor-visual-effects.js?v=282"></script><script src="/panacek-testeditor/hrat/editor-lighting.js?v=approved-art-1"></script><script src="/panacek-testeditor/hrat/shadow-materials.js?v=perf-1"></script><script src="/panacek-testeditor/hrat/editor-puppet.js?v=rope-transit-1"></script><script src="editor-runtime.js?v=rope-transit-1"></script><script src="editor-sign.js?v=374"></script><script src="editor-winter.js"></script><script src="/panacek-testeditor/hrat/level-rating.js?v=electric-15"></script><script src="/panacek-testeditor/hrat/completion.js?v=named-workshop-1"></script><script src="game-inventory.js?v=functional-tools-2"></script><script src="game-checkpoints.js?v=checkpoint-conflict-1"></script><script src="game-account.js?v=checkpoint-conflict-1"></script><script src="/panacek-testeditor/hrat/game-audio.js?v=frost44"></script><script src="closet.js?v=wardrobe-details-2"></script><script src="control-icons.js?v=366"></script><script src="/panacek-testeditor/hrat/control-transfer.js?v=touch-profile-1"></script><script src="/panacek-testeditor/hrat/first-tutorial-level.js?v=3"></script><script src="game.js?v=rope-anchors-1"></script><script src="control-guide.js?v=rope-transit-1"></script><script src="/panacek-testeditor/hrat/game-picker.js?v=1"></script><script src="/panacek-testeditor/hrat/game-keyboard.js?v=353"></script></body></html>
