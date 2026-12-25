@@ -1,0 +1,39 @@
+// Private test adapter. Credentials and token stay in memory.
+const base='https://hgvyyoghbbharjleezsd.supabase.co'
+export async function connect(key,email,password){
+  if(!key.startsWith('sb_publishable_')) throw Error('Klíč pilotu')
+  const headers={apikey:key,'Content-Type':'application/json'}
+  async function call(path,method='GET',body){
+    const r=await fetch(base+path,{method,headers,body:JSON.stringify(body),redirect:'error',cache:'no-store'})
+    if(!r.ok)throw Error('HTTP '+r.status)
+    return JSON.parse((await r.text())||'null')
+  }
+  const auth=await call('/auth/v1/token?grant_type=password','POST',{email,password})
+  headers.Authorization='Bearer '+auth.access_token
+  if(!['test','both'].includes(auth.user.app_metadata?.pilot_role)){await call('/auth/v1/logout?scope=local','POST');throw Error('Chybí oprávnění')}
+  headers.Prefer='return=representation'
+  const table='/rest/v1/pilot_levels'
+  const filter='?stage=eq.test&owner_id=eq.'+auth.user.id
+  function where(id){
+    if(!/^[0-9a-f-]{36}$/.test(id))throw Error('ID')
+    return filter+'&id=eq.'+id
+  }
+  return {
+    list:()=>call(table+filter+'&select=id,name,revision,updated_at&order=updated_at.desc'),
+    async read(id){
+      const [row]=await call(table+where(id))
+      if(!row)throw Error('Nenalezeno')
+      return {id,name:row.name,level:JSON.parse(row.level_json),revision:row.revision}
+    },
+    async copy({name,level}){
+      if(!Array.isArray(level.blocks)||!Array.isArray(level.objects))throw Error('Level')
+      const id=crypto.randomUUID()
+      const [row]=await call(table,'POST',{id,stage:'test',name,level_json:JSON.stringify({...level,category:'test'})})
+      if(row.id!==id||row.revision!==1)throw Error('Nepotvrzeno')
+      return id
+    },
+    async logout(){
+      try{await call('/auth/v1/logout?scope=local','POST')}finally{delete headers.Authorization}
+    }
+  }
+}
