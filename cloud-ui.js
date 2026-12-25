@@ -1,4 +1,4 @@
-import {connect} from './pages-cloud.mjs?v=2'
+import {connect} from './pages-cloud.mjs?v=3'
 const key='sb_publishable_rW6Lj-Z98gGednMnbMy1Yg_cPqZT4n6'
 const el=id=>document.getElementById(id)
 const prefix='panacek-testeditor-v1:'
@@ -13,7 +13,7 @@ function fill(id,rows){
 }
 async function refresh(){
   fill('remote',await client.list())
-  fill('local',Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>local(k.slice(prefix.length))))
+  reloadLocal()
 }
 function bind(id,event,action){
   el(id).addEventListener(event,async e=>{
@@ -24,8 +24,8 @@ function bind(id,event,action){
       message(id==='login'?'Přihlášení se nezdařilo. Ověř údaje a oprávnění.':'Operace se nezdařila. Zkontroluj seznam kopií, připojení a přihlášení.')
     }finally{
       document.querySelectorAll('button').forEach(b=>b.disabled=false)
-      el('upload').disabled=!el('local').value
-      el('restore').disabled=!el('remote').value
+      el('disable').disabled=el('enable').disabled=el('upload').disabled=!el('local').value
+      el('continue').disabled=el('restore').disabled=!el('remote').value
     }
   })
 }
@@ -68,7 +68,7 @@ bind('login','submit',async()=>{
     el('account').textContent=email.value
     el('login').hidden=true
     el('workspace').hidden=el('logout').hidden=false
-    message('Přihlášeno')
+    message('Přihlášeno');resume()
   }catch(e){if(client)await client.logout();client=null;throw e}
   finally{pw.value=''}
 })
@@ -79,18 +79,24 @@ bind('upload','click',async()=>{
   el('remote').value=id
   message('Záloha vytvořena.')
 })
-bind('restore','click',async()=>{
-  const {name,level}=await client.read(el('remote').value)
+bind('restore','click',()=>restore(false))
+bind('continue','click',()=>restore(true))
+async function restore(sync){
+  const {name,level,id:remoteId,revision}=await client.read(el('remote').value)
   if(!Array.isArray(level.blocks)||!Array.isArray(level.objects))throw Error()
   const id=crypto.randomUUID()
   localStorage.setItem(prefix+id,JSON.stringify({id,name:name.slice(0,86)+' (obnoveno)',level:{...level,category:'test'},revision:1,updated_at:new Date().toISOString()}))
+  if(sync){link(id,remoteId,revision,1);report('Cloud · uloženo')}
   await refresh()
   el('local').value=id
   message('Kopie byla obnovena do zařízení.')
-})
+}
 bind('logout','click',async()=>{
   try{await client.logout();message('Odhlášeno')}
   finally{
+    for(const timer of waiting.values())clearTimeout(timer)
+    waiting.clear()
+    report('TEST · místní ukládání')
     client=null
     el('account').textContent=''
     el('workspace').hidden=el('logout').hidden=true
@@ -101,3 +107,86 @@ bind('logout','click',async()=>{
 })
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 el('login').querySelector('button').disabled=false
+
+const embedded=parent!==window
+function report(text){
+  el('sync-state').textContent=text
+  if(embedded)parent.postMessage({type:'cloud-status',text},location.origin)
+}
+const ownerKey=()=> 'ps-sync-v1:'+client.uid+':'
+const linkKey=id=>ownerKey()+id
+function link(id,cloudId,revision,localRevision){
+  localStorage.setItem(linkKey(id),JSON.stringify({cloudId,revision,localRevision}))
+}
+const waiting=new Map()
+function queue(id,delay=1500){
+  if(!embedded || !client || el('workspace').hidden || !localStorage.getItem(linkKey(id)))return
+  const account=client
+  const key=linkKey(id)
+  if(waiting.has(key))clearTimeout(waiting.get(key))
+  report('Cloud · čeká na uložení')
+  waiting.set(key,setTimeout(async()=>{
+    waiting.delete(key)
+    async function run(){
+      if(client!==account)return
+      const row=local(id), binding=JSON.parse(localStorage.getItem(key))
+      if(!binding||!row)return
+      if(row.revision>binding.localRevision){
+        const revision=await account.update(binding.cloudId,binding.revision,row)
+        localStorage.setItem(key,JSON.stringify({...binding,revision,localRevision:row.revision}))
+      }
+      if(client===account)report(waiting.size?'Cloud · čeká na uložení':'Cloud · uloženo')
+    }
+    try{
+      if(navigator.locks)await navigator.locks.request(key,run)
+      else await run()
+    }catch(error){
+      if(client!==account)return
+      if(error.message==='conflict')report('Cloud · konflikt, vytvoř novou kopii')
+      else if(error.message==='HTTP 401')report('Cloud · přihlas se znovu')
+      else if(error.message==='size')report('Cloud · level přesahuje 1 MB')
+      else{
+        queue(id,30000)
+        report('Jen místně · zkusím znovu')
+      }
+    }
+  },delay))
+}
+function resume(){
+  if(!embedded||!client||el('workspace').hidden)return
+  for(const key of Object.keys(localStorage).filter(k=>k.startsWith(ownerKey()))){
+    const id=key.slice(ownerKey().length)
+    if(local(id)?.revision>JSON.parse(localStorage.getItem(key)).localRevision)queue(id,0)
+  }
+}
+function reloadLocal(){
+  const before=el('local').value
+  fill('local',Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>local(k.slice(prefix.length))))
+  if(before && local(before))el('local').value=before
+  el('upload').disabled=el('enable').disabled=!el('local').value
+}
+addEventListener('online',resume)
+addEventListener('message',e=>{
+  if(!embedded||e.origin!==location.origin||e.source!==parent||!client||el('workspace').hidden)return
+  if(e.data?.type==='saved')queue(e.data.id)
+  if(e.data?.type==='refresh-local')reloadLocal()
+})
+el('auto').hidden=el('switches').hidden=el('continue').hidden=!embedded
+bind('enable','click',async()=>{
+  const row=local(el('local').value)
+  const id=await client.copy(row)
+  link(row.id,id,1,row.revision)
+  report('Cloud · uloženo')
+  await refresh()
+  el('remote').value=id
+  message('Automatické ukládání zapnuto pro '+row.name)
+  resume()
+})
+bind('disable','click',async()=>{
+  const key=linkKey(el('local').value)
+  clearTimeout(waiting.get(key));waiting.delete(key)
+  if(navigator.locks)await navigator.locks.request(key,()=>localStorage.removeItem(key))
+  else localStorage.removeItem(key)
+  report('Vybraný level · jen místně')
+  message('Další změny tohoto levelu zůstanou v zařízení.')
+})

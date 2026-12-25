@@ -4,7 +4,7 @@ export async function connect(key,email,password){
   if(!key.startsWith('sb_publishable_')) throw Error('Klíč pilotu')
   const headers={apikey:key,'Content-Type':'application/json'}
   async function call(path,method='GET',body){
-    const r=await fetch(base+path,{method,headers,body:JSON.stringify(body),redirect:'error',cache:'no-store'})
+    const r=await fetch(base+path,{method,headers,body:JSON.stringify(body),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000)})
     if(!r.ok)throw Error('HTTP '+r.status)
     return JSON.parse((await r.text())||'null')
   }
@@ -19,6 +19,15 @@ export async function connect(key,email,password){
     return filter+'&id=eq.'+id
   }
   return {
+    uid:auth.user.id,
+    async update(id,revision,{name,level}){
+      if(!Number.isSafeInteger(revision)||revision<1)throw Error('revision')
+      const level_json=JSON.stringify({...level,category:'test'})
+      if(new TextEncoder().encode(level_json).length>1000000)throw Error('size')
+      const [row]=await call(table+where(id)+'&revision=eq.'+revision,'PATCH',{name,level_json,revision:revision+1})
+      if(!row||row.revision!==revision+1)throw Error('conflict')
+      return row.revision
+    },
     list:()=>call(table+filter+'&select=id,name,revision,updated_at&order=updated_at.desc'),
     async read(id){
       const [row]=await call(table+where(id))

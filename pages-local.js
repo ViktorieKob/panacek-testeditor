@@ -31,6 +31,7 @@
         if((prior?.revision??0)!==revision) return error('Level byl změněn v jiné kartě.',409);
         const row={id,name,level,revision:revision+1,updated_at:new Date().toISOString()};
         localStorage.setItem(prefix+id,JSON.stringify(row));
+        dispatchEvent(new CustomEvent('ps-local-save',{detail:id}));
         return Response.json(row);
       };
       return navigator.locks ? await navigator.locks.request(prefix+id,save) : save();

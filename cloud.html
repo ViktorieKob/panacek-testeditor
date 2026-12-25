@@ -22,9 +22,10 @@
 <output role="status"></output>
 <div id="workspace" hidden>
 <p>Každý přenos vytvoří novou kopii. Místní levely zůstanou v tomto prohlížeči i po odhlášení.</p>
+<div id="auto" hidden><p>Vyber místní level. Zapnutí vytvoří novou cloudovou kopii. Dokud jsi přihlášená, každé další uložení tohoto levelu aktualizuje kopii. Před zavřením počkej na potvrzení.</p><output id="sync-state"></output></div>
 <div id="cols">
-<section><h2>V tomto zařízení</h2><select aria-label="Místní level" id="local"></select><button id="upload">Zálohovat do cloudu</button></section>
-<section><h2>V cloudu</h2><select aria-label="Záloha" id="remote"></select><button id="restore">Obnovit do zařízení</button></section>
+<section><h2>V tomto zařízení</h2><select aria-label="Místní level" id="local"></select><div id="switches" hidden><button id="enable">Zapnout pro vybraný level</button><button id="disable">Vypnout pro vybraný level</button></div><button id="upload">Samostatná záloha</button></section>
+<section><h2>V cloudu</h2><select aria-label="Záloha" id="remote"></select><button id="continue" hidden>Pokračovat se synchronizací</button><button id="restore">Obnovit do zařízení</button></section>
 </div></div>
-<p>Do editoru se vrať zavřením této karty. Obnovené kopie najdeš v nabídce Levely → Testovací levely.</p>
-</main><script type=module src="cloud-ui.js?v=2"></script></html>
+<p>Obnovené kopie najdeš v nabídce Levely → Testovací levely.</p>
+</main><script type=module src="cloud-ui.js?v=3"></script></html>
