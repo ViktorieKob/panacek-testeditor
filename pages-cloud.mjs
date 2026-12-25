@@ -10,7 +10,7 @@ export async function connect(key,email,password){
   }
   const auth=await call('/auth/v1/token?grant_type=password','POST',{email,password})
   headers.Authorization='Bearer '+auth.access_token
-  if(!['test','both'].includes(auth.user.app_metadata?.pilot_role)){await call('/auth/v1/logout?scope=local','POST');throw Error('Chybí oprávnění')}
+  if(!['test','both'].includes(auth.user.app_metadata?.pilot_role) && await call('/rest/v1/rpc/can_backup_test','POST',{})!==true){await call('/auth/v1/logout?scope=local','POST');throw Error('Chybí oprávnění')}
   headers.Prefer='return=representation'
   const table='/rest/v1/pilot_levels'
   const filter='?stage=eq.test&owner_id=eq.'+auth.user.id

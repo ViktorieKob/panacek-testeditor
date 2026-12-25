@@ -1,4 +1,4 @@
-import {connect} from './pages-cloud.mjs'
+import {connect} from './pages-cloud.mjs?v=2'
 const key='sb_publishable_rW6Lj-Z98gGednMnbMy1Yg_cPqZT4n6'
 const el=id=>document.getElementById(id)
 const prefix='panacek-testeditor-v1:'
@@ -29,8 +29,39 @@ function bind(id,event,action){
     }
   })
 }
+let registering=false
+function switchMode(value){
+  registering=value
+  el('login').reset()
+  el('repeat').hidden=el('info').hidden=!value
+  el('repeat').querySelector('input').required=value
+  el('login').querySelector('[type=password]').autocomplete=value?'new-password':'current-password'
+  el('submit').textContent=value?'Vytvořit účet a odeslat ověření':'Přihlásit se'
+  el('mode').textContent=value?'Zpět k přihlášení':'První přístup · vytvořit účet'
+  message('')
+}
+el('mode').disabled=false
+el('mode').onclick=()=>switchMode(!registering)
 bind('login','submit',async()=>{
   const [email,pw]=el('login').querySelectorAll('input')
+  if(registering){
+    const repeat=el('repeat').querySelector('input')
+    if(pw.value.length<12)return message('Zvol heslo dlouhé alespoň 12 znaků.')
+    if(pw.value!==repeat.value)return message('Hesla se neshodují.')
+    try{
+      const response=await fetch('https://hgvyyoghbbharjleezsd.supabase.co/auth/v1/signup',{
+        method:'POST',headers:{apikey:key,'Content-Type':'application/json'},
+        body:JSON.stringify({email:email.value.trim(),password:pw.value}),redirect:'error',cache:'no-store'})
+      if(!response.ok){
+        message(response.status===429?'Limit e-mailů byl vyčerpán. Zkus to později.':'Registrace se nezdařila. Zkontroluj adresu a heslo nebo se přihlas.')
+        return
+      }
+      switchMode(false)
+      message('Zkontroluj e-mail i spam. Po potvrzení odkazu se vrať do této karty a přihlas se. Pokud už účet máš, přihlas se rovnou.')
+    }catch{message('Nepodařilo se spojit se službou.')}
+    finally{pw.value=repeat.value=''}
+    return
+  }
   try{
     client=await connect(key,email.value.trim(),pw.value)
     await refresh()
