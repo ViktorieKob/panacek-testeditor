@@ -466,6 +466,9 @@ async function studioRefreshCatalog(onChange,onError){
     const response=await fetch("/panacek-testeditor/catalog-7719b5e42d63ee96.json",{cache:"force-cache",credentials:"same-origin",signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw Error("Studio nedostupné");
     const result=await response.json();studioValidateCatalog(result);
+    await window.applyStudioLabels(result.artwork,result.stage);
+    for(const r of result.artwork)if(r.publishedLabel)(result.discoveryMetadata??={})[r.id]={section:r.section,group:r.group,tags:r.tags,name:r.name};
+
     const changed=JSON.stringify(result.discoveryMetadata||{})!==JSON.stringify(studioDiscoveryMetadata)||JSON.stringify(result.discoveryIds||[])!==JSON.stringify([...(studioDiscoveryIds||[])])||result.revision!==studioCatalogRevision||studioAvailabilityStatus!=="Asset Studio · uložená verze";
     studioApplyCatalog(result);studioAvailabilityStatus="Asset Studio · uložená verze";
     
