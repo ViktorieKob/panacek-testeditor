@@ -220,7 +220,7 @@ async function showEdition(map){
   await new Promise((ok,fail)=>{
    const timer=setTimeout(fail,15000)
    frame.onload=()=>{clearTimeout(timer);ok()}
-   frame.src='shape-preview.html?v=4'
+   frame.src='shape-preview.html?v=5'
    el('trial').replaceChildren(frame)
   })
   const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}))

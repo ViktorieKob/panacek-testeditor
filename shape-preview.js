@@ -272,5 +272,87 @@ window.previewMap=(input,ref,bitmap)=>{
  size.oninput=draw;size.onchange=verify
  reset.onclick=()=>{x=w/2;y=h/2;draw();verify()}
  draw();verify()
+ const walk=document.createElement('button'),controls=document.createElement('div')
+ walk.textContent='Zkusit chůzi'
+ controls.hidden=true
+ label.before(walk,controls)
+ const editNote=note.textContent
+ let player,terrain,background,frame=0,last=0,dir=0,elapsed=0
+ function button(text,action){
+  const b=document.createElement('button')
+  b.textContent=text;b.style='touch-action:none;min-width:46px;min-height:44px;margin:2px'
+  b.onclick=action;controls.append(b);return b
+ }
+ for(const d of [-1,1]){
+  const b=button(d<0?'←':'→')
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dir=d}
+  b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>dir=0
+ }
+ button('Skok',()=>{if(player?.floor){player.vy=-310;player.floor=''}})
+ button('Znovu',()=>spawn())
+ function spawn(px=block.x+block.w/2,py=block.y-24){
+  player={x:px,y:py,vy:0,halfWidth:12,floor:''}
+  dir=0
+ }
+ function prepare(){
+  terrain=[]
+  let skipped=0
+  for(const b of draft.blocks){
+   if(!b||![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.w<=0||b.h<=0||
+     b.angle||b.rotation||b.flipX||b.flipY||b.passBelow||b.passAbove||b.passFromLeft||b.passFromRight||
+     (b.behavior&&b.behavior!=='solid')||(!b.studioArt&&b.shape&&b.shape!=='rect')){skipped++;continue}
+   const pieces=b.studioArt?editorStudioArtGeometry(b.studioArt)?.pieces:[[[0,0],[1,0],[1,1],[0,1]]]
+   if(!pieces?.length){skipped++;continue}
+   for(const piece of pieces)terrain.push({own:b===block,polygon:piece.map(([u,v])=>[b.x+u*b.w,b.y+v*b.h])})
+  }
+  note.textContent='Model pevných bloků · klepnutím přesuň postavu. Vynecháno bloků: '+skipped
+  background=document.createElement('canvas')
+  background.width=canvas.width;background.height=canvas.height
+  background.getContext('2d').drawImage(canvas,0,0)
+ }
+ function step(){
+  const a=player
+  if(a.y>h+50)return
+  a.x=Math.max(12,Math.min(w-12,a.x+dir*155/120))
+  a.vy=Math.min(460,a.vy+1050/120)
+  a.y+=a.vy/120;a.floor=''
+  for(let i=0;i<3;i++){
+   let hit=false
+   for(const {polygon,own} of terrain){
+    const c=editorBlockContact(a,32,polygon)
+    if(!c)continue
+    hit=true;a.x+=c.x;a.y+=c.y
+    if(c.ny<-.55&&a.vy>=0){a.vy=0;a.floor=own?'Vložený blok':'Okolní blok'}
+    if(c.ny>.55&&a.vy<0)a.vy=0
+   }
+   if(!hit)break
+  }
+ }
+ function tick(now){
+  if(!player)return
+  elapsed+=Math.min(70,now-last);last=now
+  while(elapsed>=1000/120){step();elapsed-=1000/120}
+  ctx.clearRect(0,0,w,h);ctx.drawImage(background,0,0,w,h)
+  ctx.fillStyle='#ffda73';ctx.fillRect(player.x-12,player.y-32,24,32)
+  ctx.fillStyle='#20223a';ctx.fillRect(player.x-6,player.y-26,4,4);ctx.fillRect(player.x+3,player.y-26,4,4)
+  const msg=player.floor||(player.y>h+50?'Pád · zvol Znovu':'Ve vzduchu')
+  if(out.textContent!==msg)out.textContent=msg
+  frame=requestAnimationFrame(tick)
+ }
+ const drag=canvas.onpointermove,down=canvas.onpointerdown
+ walk.onclick=()=>{
+  if(!player){
+   verify();prepare();spawn()
+   canvas.onpointermove=canvas.onlostpointercapture=null
+   canvas.onpointerdown=e=>{const b=canvas.getBoundingClientRect();spawn((e.clientX-b.left)*w/b.width,(e.clientY-b.top)*h/b.height)}
+   walk.textContent='Upravit polohu';controls.hidden=false;label.hidden=reset.hidden=true
+   last=performance.now();elapsed=0;frame=requestAnimationFrame(tick)
+  }else{
+   cancelAnimationFrame(frame);player=terrain=background=null
+   canvas.onpointermove=drag;canvas.onpointerdown=down;canvas.onlostpointercapture=verify
+   note.textContent=editNote;walk.textContent='Zkusit chůzi';controls.hidden=true;label.hidden=reset.hidden=false
+   draw()
+  }
+ }
+ window.addEventListener('blur',()=>dir=0)
 }
-
