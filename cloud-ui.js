@@ -197,7 +197,11 @@ bind('blocks','click',async()=>{
  el('blockList').replaceChildren(...rows.map(r=>new Option(r.asset_id+' · verze '+r.revision,r.edition)))
  message(rows.length?'Vyber blok pro izolovanou zkoušku.':'Žádný dostupný blok.')
 })
-bind('showBlock','click',async()=>{
+bind('showBlock','click',()=>showEdition(false))
+bind('mapTrial','click',()=>showEdition(true))
+async function showEdition(map){
+ const source=map&&el('local').value?local(el('local').value):null
+ if(map&&!source?.level)return message('Vyber místní testovací level v části záloh.')
  el('trial').replaceChildren()
  const id=el('blockList').value
  if(!id)return message('Nejdřív načti seznam bloků.')
@@ -216,13 +220,12 @@ bind('showBlock','click',async()=>{
   await new Promise((ok,fail)=>{
    const timer=setTimeout(fail,15000)
    frame.onload=()=>{clearTimeout(timer);ok()}
-   frame.src='shape-preview.html?v=3'
+   frame.src='shape-preview.html?v=4'
    el('trial').replaceChildren(frame)
   })
   const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}))
-  try{frame.contentWindow.previewShape({id:row.asset_id,version:'test-'+row.revision,type:'block',sha256:sha,width:bitmap.width,height:bitmap.height,paths:row.paths},bitmap)}
+  try{const show=map?ref=>frame.contentWindow.previewMap(source.level,ref,bitmap):ref=>frame.contentWindow.previewShape(ref,bitmap);show({id:row.asset_id,version:'test-'+row.revision,type:'block',sha256:sha,width:bitmap.width,height:bitmap.height,paths:row.paths})}
   catch(e){bitmap.close();throw e}
-  message('Soukromá zkouška · bez změny mapy.')
+  message(map?'Kopie v paměti · '+source.name+' · bez ukládání':'Soukromá zkouška · bez změny mapy.')
  }catch(e){frame.remove();throw e}
-})
-
+}

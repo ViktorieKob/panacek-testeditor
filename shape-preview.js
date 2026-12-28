@@ -207,3 +207,70 @@ function installMotion(ref,bitmap,geometry,paint){
  document.querySelector('#restart').onclick=()=>restart()
  window.addEventListener('blur',()=>dir=0)
 }
+window.previewMap=(input,ref,bitmap)=>{
+ if(window.parent===window||ref.type!=='block'||!editorStudioArtValid(ref)||bitmap.width!==ref.width||bitmap.height!==ref.height)throw Error()
+ const {width:w,height:h,blocks,objects}=input
+ if(![w,h].every(v=>Number.isFinite(v)&&v>0)||!Array.isArray(blocks)||!Array.isArray(objects))throw Error()
+ const id=crypto.randomUUID()
+ const draft=structuredClone(input)
+ const geometry=editorStudioArtGeometry(ref)
+ if(!geometry?.pieces.length)throw Error()
+ const block={id,type:'block',shape:'rect',behavior:'solid',studioArt:ref,x:0,y:0}
+ draft.blocks.push(block)
+ draft.category='test'
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ const scale=Math.min(1600/w,850/h)
+ canvas.width=Math.max(1,w*scale);canvas.height=Math.max(1,h*scale)
+ canvas.style='width:100%;height:auto;max-height:none;touch-action:none;display:block;background:#131122'
+ const size=document.createElement('input'),label=document.createElement('label')
+ size.type='range';size.min=1;size.max=100;size.value=25
+ label.append('Velikost ',size)
+ const out=document.createElement('output'),reset=document.createElement('button')
+ reset.textContent='Na střed'
+ const note=document.createElement('p')
+ note.textContent='Schéma kopie · klepni na místo nebo táhni. Světlé plochy označují bloky, fialové objekty.'
+ document.body.replaceChildren(note,canvas,label,reset,document.createElement('br'),out)
+ let x=w/2,y=h/2
+ function draw(){
+  const ratio=Math.min(w/ref.width,h/ref.height)*Number(size.value)/100
+  block.w=ratio*ref.width;block.h=ratio*ref.height
+  block.x=Math.max(0,Math.min(w-block.w,x-block.w/2))
+  block.y=Math.max(0,Math.min(h-block.h,y-block.h/2))
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
+  ctx.clearRect(0,0,w,h)
+  for(const items of [blocks,objects]){
+   ctx.fillStyle=items===blocks?'#92b9bd99':'#a570cba0'
+   for(const o of items)if(o&&[o.x,o.y].every(Number.isFinite))ctx.fillRect(o.x,o.y,o.w||12,o.h||12)
+  }
+  ctx.drawImage(bitmap,block.x,block.y,block.w,block.h)
+  ctx.lineWidth=2/scale;ctx.strokeStyle='#ffdc78'
+  for(const path of ref.paths){
+   ctx.beginPath()
+   path.forEach(([a,b],i)=>ctx[i?'lineTo':'moveTo'](block.x+a*block.w,block.y+b*block.h))
+   ctx.closePath();ctx.stroke()
+  }
+  const placed=block
+  report(placed)
+ }
+ function verify(){
+  const copy=JSON.parse(JSON.stringify(draft))
+  const placed=copy.blocks.at(-1)
+  if(placed.id!==id||placed.studioArt.sha256!==ref.sha256||!editorStudioArtGeometry(placed.studioArt)?.pieces.length)throw Error()
+  report(placed)
+ }
+ function report(placed){
+  out.textContent='Kopie · X '+Math.round(placed.x)+' · Y '+Math.round(placed.y)+' · '+Math.round(placed.w)+' × '+Math.round(placed.h)
+ }
+ function move(e){
+  const box=canvas.getBoundingClientRect()
+  x=w*(e.clientX-box.left)/box.width;y=h*(e.clientY-box.top)/box.height
+  draw()
+ }
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);move(e)}
+ canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))move(e)}
+ canvas.onlostpointercapture=verify
+ size.oninput=draw;size.onchange=verify
+ reset.onclick=()=>{x=w/2;y=h/2;draw();verify()}
+ draw();verify()
+}
+
