@@ -133,13 +133,13 @@ function installMotion(ref,bitmap,geometry,paint){
  const polygons=geometry.pieces.map(piece=>piece.map(([x,y])=>[left+w*x,top+h*y]))
  const original=[canvas.width,canvas.height,canvas.onpointerdown]
  let frame=0,prev=0,acc=0,running=false,actor,dir=0
- function start(x=130){
+ let jumped=false,walked=0,done=false; function start(x=130){jumped=false;walked=0;
   actor={x,y:40,vy:0,grounded:false,halfWidth:12}
   dir=0
  }
  function step(){
   actor.vy=Math.min(360,actor.vy+1100/120)
-  actor.x+=dir*84/120
+  const before=actor.x,wasGrounded=actor.grounded;actor.x+=dir*84/120
   actor.y+=actor.vy/120
   actor.grounded=false
   for(let i=0;i<3;i++){
@@ -153,6 +153,11 @@ function installMotion(ref,bitmap,geometry,paint){
     if(c.ny>.55&&actor.vy<0)actor.vy=0
    }
    if(!hit)break
+  }
+  if(actor.grounded&&wasGrounded&&dir)walked+=Math.max(0,dir*(actor.x-before))
+  if(!done&&actor.grounded&&jumped&&walked>=8){
+   done=true
+   window.dispatchEvent(new Event('block-tested'))
   }
  }
  function draw(t){
@@ -198,8 +203,7 @@ function installMotion(ref,bitmap,geometry,paint){
   button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);dir=Number(button.dataset.dir)}
   button.onlostpointercapture=button.onpointercancel=button.onpointerup=()=>dir=0
  }
- document.querySelector('#jump').onclick=()=>{if(actor.grounded){actor.vy=-250;actor.grounded=false}}
+ document.querySelector('#jump').onclick=()=>{if(actor.grounded){jumped=true;actor.vy=-250;actor.grounded=false}}
  document.querySelector('#restart').onclick=()=>restart()
  window.addEventListener('blur',()=>dir=0)
 }
-
