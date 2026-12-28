@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),
 let client,game,source,last,frame
 const held=new Map(),actions={}
 function clear(){held.clear();for(const k of Object.keys(actions))delete actions[k]}
-function stop(){cancelAnimationFrame(frame);clear();stage.hidden=true;game=source=null}
+function stop(){qaImage(null);closeBag();cancelAnimationFrame(frame);clear();stage.hidden=true;game=source=null}
 function fail(){stop();$('msg').textContent='Zkoušku nelze spustit. Ověř zálohu a přístup.'}
 async function busy(fn){
  const buttons=document.querySelectorAll('main button')
@@ -29,6 +29,7 @@ $('login').onsubmit=e=>{
 }
 $('reload').onclick=()=>busy(list)
 $('logout').onclick=()=>busy(async()=>{
+ $('private').open=false;resetEditions()
  const old=client;client=null;$('levels').replaceChildren();$('pick').hidden=true;$('login').hidden=false
  await old.logout();$('msg').textContent='Odhlášeno.'
 })
@@ -38,12 +39,14 @@ $('start').onclick=()=>busy(async()=>{
  const row=await client.read(id)
  if(row.id!==id||row.level.category!=='test'||!Array.isArray(row.level.blocks)||!Array.isArray(row.level.objects))throw Error()
  source=editorNormalizeLevel(structuredClone(row.level))
+ if($('edition').value)await insertBlock($('edition').value)
  $('msg').textContent=''
  run()
 })
 $('exit').onclick=stop
 $('restart').onclick=()=>{try{run()}catch{fail()}}
 function run(){
+ closeBag()
  cancelAnimationFrame(frame);clear()
  game=new EditorLevelRuntime(source)
  stage.hidden=false;last=performance.now();frame=requestAnimationFrame(draw)
@@ -56,8 +59,8 @@ for(const [key,text] of Object.entries({left:'←',right:'→',down:'↓',up:'�
  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>held.delete(e.pointerId)
  document.querySelector('nav').append(b)
 }
-const keys={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',Space:'jump',KeyE:'use',KeyS:'switch',KeyL:'climb'}
-addEventListener('keydown',e=>{if(game&&keys[e.code]){e.preventDefault();if(!e.repeat)press(e.code,keys[e.code])}})
+const keys={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',Space:'jump',KeyE:'use',KeyS:'switch',KeyL:'climb',KeyF:'throw'}
+addEventListener('keydown',e=>{if(game&&$('bag').hidden&&keys[e.code]){e.preventDefault();if(!e.repeat)press(e.code,keys[e.code])}})
 addEventListener('keyup',e=>held.delete(e.code))
 addEventListener('blur',clear)
 document.addEventListener('visibilitychange',clear)
@@ -65,7 +68,7 @@ function draw(now){
  try{
  const dt=Math.min(.08,(now-last)/1000);last=now
  const has=k=>[...held.values()].includes(k)
- if(!game.won&&!game.lost)stepGameFrame(game,dt,{left:has('left'),right:has('right'),down:has('down'),up:has('up'),jumpHeld:has('jump')||has('up')},actions)
+ if(!game.won&&!game.lost&&$('bag').hidden)stepGameFrame(game,dt,{left:has('left'),right:has('right'),down:has('down'),up:has('up'),jumpHeld:has('jump')||has('up')},actions)
  for(const k of Object.keys(actions))delete actions[k]
  const h=600,w=Math.round(h*stage.clientWidth/stage.clientHeight)
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -83,4 +86,47 @@ function draw(now){
  frame=requestAnimationFrame(draw)
  }catch(e){fail();throw e}
 }
+function resetEditions(){$('edition').replaceChildren(new Option('Bez změn',''))}
+$('loadBlocks').onclick=()=>busy(async()=>{
+ resetEditions()
+ const rows=await client.blocks()
+ for(const row of rows)$('edition').add(new Option(row.asset_id+' · verze '+row.revision,row.edition))
+ $('msg').textContent=rows.length?'Vyber blok nebo ponech mapu bez změn.':'Žádné dostupné vydání.'
+})
+async function insertBlock(id){
+ const rows=await client.blocks(id)
+ if(rows.length!==1||rows[0].edition!==id)throw Error()
+ const row=rows[0],raw=row.image.slice(2)
+ if(raw.length>8388608||raw.length<66||raw.length%2||!/^[a-f0-9]+$/i.test(raw))throw Error()
+ const bytes=new Uint8Array(raw.length/2)
+ for(let i=0;i<bytes.length;i++)bytes[i]=parseInt(raw.slice(i*2,i*2+2),16)
+ const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
+ if(sha!==row.digest)throw Error()
+ const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}))
+ const img=new Image()
+ try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
+ const ref={id:row.asset_id,type:'block',version:'qa-private-'+row.revision,sha256:sha,width:img.naturalWidth,height:img.naturalHeight,paths:row.paths,name:row.asset_id}
+ const block=editorStudioArtObject(ref)
+ if(!block||!editorStudioArtGeometry(ref)?.pieces.length)throw Error()
+ const x=$('posX').valueAsNumber,y=$('posY').valueAsNumber
+ if(![x,y].every(Number.isFinite)||x<0||y<0||x+block.w>source.width||y+block.h>source.height)throw Error()
+ Object.assign(block,{id:crypto.randomUUID(),x,y,enabled:true})
+ qaImage({digest:sha,img})
+ source.blocks.push(block)
+}
+function closeBag(){
+ $('bag').hidden=true
+ $('gear').replaceChildren()
+ $('items').replaceChildren()
+ clear()
+}
+$('openBag').onclick=()=>{
+ if(!$('bag').hidden)return closeBag()
+ clear()
+ const {gear,collectibles}=gameInventory(game)
+ renderGameInventory($('gear'),gear,game.level.setting,()=>{closeBag();actions.throwPressed=true})
+ renderGameInventory($('items'),collectibles,game.level.setting)
+ $('bag').hidden=false
+}
+$('closeBag').onclick=closeBag
 

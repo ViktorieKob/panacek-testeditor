@@ -9,7 +9,7 @@
   }
   if(url.origin==='https://hgvyyoghbbharjleezsd.supabase.co'){
    if(method==='POST'&&['/auth/v1/token','/auth/v1/logout','/rest/v1/rpc/can_backup_test'].includes(url.pathname))return request(input,options)
-   if(method==='GET'&&url.pathname==='/rest/v1/pilot_levels')return request(input,options)
+   if(method==='GET'&&['/rest/v1/pilot_levels','/rest/v1/studio_test_blocks'].includes(url.pathname))return request(input,options)
   }
   return Promise.reject(Error('QA · Nepovolená operace'))
  }
