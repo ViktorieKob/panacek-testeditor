@@ -20,6 +20,7 @@ export async function connect(key,email,password){
   }
   return {
     uid:auth.user.id,
+    blocks:id=>call('/rest/v1/studio_test_blocks?'+new URLSearchParams(id?{edition:'eq.'+id,select:'*'}:{select:'edition,asset_id,revision',order:'asset_id.asc'})),
     async update(id,revision,{name,level}){
       if(!Number.isSafeInteger(revision)||revision<1)throw Error('revision')
       const level_json=JSON.stringify({...level,category:'test'})

@@ -1,4 +1,4 @@
-import {connect} from './pages-cloud.mjs?v=3'
+import {connect} from './pages-cloud.mjs?v=4'
 const key='sb_publishable_rW6Lj-Z98gGednMnbMy1Yg_cPqZT4n6'
 const el=id=>document.getElementById(id)
 const prefix='panacek-testeditor-v1:'
@@ -92,7 +92,7 @@ async function restore(sync){
   message('Kopie byla obnovena do zařízení.')
 }
 bind('logout','click',async()=>{
-  try{await client.logout();message('Odhlášeno')}
+  el('trial').replaceChildren();el('blockList').replaceChildren();try{await client.logout();message('Odhlášeno')}
   finally{
     for(const timer of waiting.values())clearTimeout(timer)
     waiting.clear()
@@ -190,3 +190,39 @@ bind('disable','click',async()=>{
   report('Vybraný level · jen místně')
   message('Další změny tohoto levelu zůstanou v zařízení.')
 })
+bind('blocks','click',async()=>{
+ el('trial').replaceChildren()
+ el('blockList').replaceChildren()
+ const rows=await client.blocks()
+ el('blockList').replaceChildren(...rows.map(r=>new Option(r.asset_id+' · verze '+r.revision,r.edition)))
+ message(rows.length?'Vyber blok pro izolovanou zkoušku.':'Žádný dostupný blok.')
+})
+bind('showBlock','click',async()=>{
+ el('trial').replaceChildren()
+ const id=el('blockList').value
+ if(!id)return message('Nejdřív načti seznam bloků.')
+ const rows=await client.blocks(id)
+ if(rows.length!==1||rows[0].edition!==id)return message('Vydání už není dostupné.')
+ const row=rows[0],raw=row.image.slice(2)
+ if(raw.length>8388608||raw.length<66||raw.length%2||!/^[a-f0-9]+$/i.test(raw))throw Error()
+ const bytes=new Uint8Array(raw.length/2)
+ for(let i=0;i<bytes.length;i++)bytes[i]=parseInt(raw.slice(i*2,i*2+2),16)
+ const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
+ if(sha!==row.digest)throw Error()
+ const frame=document.createElement('iframe')
+ frame.style='width:100%;height:355px;border:none'
+ frame.title='Soukromá zkouška bloku'
+ try{
+  await new Promise((ok,fail)=>{
+   const timer=setTimeout(fail,15000)
+   frame.onload=()=>{clearTimeout(timer);ok()}
+   frame.src='shape-preview.html?v=3'
+   el('trial').replaceChildren(frame)
+  })
+  const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}))
+  try{frame.contentWindow.previewShape({id:row.asset_id,version:'test-'+row.revision,type:'block',sha256:sha,width:bitmap.width,height:bitmap.height,paths:row.paths},bitmap)}
+  catch(e){bitmap.close();throw e}
+  message('Soukromá zkouška · bez změny mapy.')
+ }catch(e){frame.remove();throw e}
+})
+
