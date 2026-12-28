@@ -1,0 +1,15 @@
+/* Panáček a stín · pracovní rozhraní v1. Vychází z fialovo-zlatého editoru.
+   Pouze vývojové/správní weby, ne vykreslení herního světa. */
+:root{
+ --ps-bg:#101324;--ps-surface:#191d31;--ps-panel:#222438;--ps-raised:#302442;
+ --ps-border:#454867;--ps-border-strong:#77729b;--ps-text:#f7f4ff;--ps-muted:#c6c5dc;
+ --ps-primary:#ffd891;--ps-primary-ink:#271d2d;--ps-violet:#c6a9f4;--ps-mint:#aeece4;
+ --ps-danger:#ff9b9b;--ps-radius:12px;--ps-radius-lg:16px;--ps-space:8px;
+ --ps-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ps-body:16px;--ps-control:14px;
+ --ps-nav-height:56px;--ps-focus:0 0 0 3px #ffd89165;
+}
+.ps-nav{background:#1a1725;border-bottom:1px solid #554052;color:var(--ps-text);font:650 var(--ps-control)/1.35 var(--ps-font)}
+.ps-nav a,.ps-nav button,.ps-nav summary{color:#ffe8bd;min-height:40px;padding:8px 13px;border:1px solid #715e8d;border-radius:var(--ps-radius);background:var(--ps-raised);text-decoration:none;font:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;box-sizing:border-box}
+.ps-nav a:hover,.ps-nav button:hover,.ps-nav summary:hover{background:#433252}
+.ps-nav a[aria-current=page]{background:var(--ps-primary);color:var(--ps-primary-ink);border-color:var(--ps-primary)}
+.ps-nav :focus-visible{outline:2px solid var(--ps-primary);outline-offset:2px}

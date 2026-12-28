@@ -1,0 +1,28 @@
+(()=>{
+'use strict';
+const rig=EditorPuppetV82,$=id=>document.getElementById("shadow-"+id),presets=ShadowMaterials.presets,settings=presets.map(p=>({...p}));
+const counts={front:1,side:1,back:1,walk:24,jump:60,leap:60,fall:60,slide:30,crawl:45,ladder:101,swim:60,tread:60,ice:60,snow:60,moss:60,slime:60,grip:60,ascent:60,brake:60};
+const periods={walk:.75,swim:1.2,tread:1.5,ice:2.16,snow:1.37,moss:1.42,slime:1.56,grip:3.2,slide:.48};
+let single=false,active=false,started=false,raf=0;
+let bare=false,dirty=true,angle=ShadowMaterials.defaults.angle,previous='';let selected=0,mode='front',ready=false,paused=false,flip=false,clock=0,last=0,seq=0;
+const cards=settings.map((p,i)=>{const b=document.createElement('button');b.className='shadow-card';b.setAttribute('aria-pressed',String(i===0));const c=document.createElement('canvas');c.width=210;c.height=228;c.setAttribute('aria-label',p.name);const label=document.createElement('span');label.textContent=p.name;b.append(c,label);$('cards').append(b);b.onclick=()=>select(i);$('material').add(new Option(p.name,String(i)));return {b,c,label,g:c.getContext('2d')}});
+function select(i){dirty=true;selected=i;$('material').value=String(i);cards.forEach(({b},n)=>{b.setAttribute('aria-pressed',String(i===n));b.hidden=single&&n!==selected});sync()}
+function sync(){const p=settings[selected];$('color').value=p.color;$('colorValue').textContent=p.color.toUpperCase();for(const key of ['opacity','reflection','roughness','glow','edge']){$(key).value=p[key];$(key+'Value').textContent=Math.round(p[key]*100)+' %'}}
+$('material').onchange=()=>select(Number($('material').value));$('color').oninput=()=>{settings.forEach(p=>p.color=$('color').value);dirty=true;sync()};
+for(const key of ['opacity','reflection','roughness','glow','edge'])$(key).oninput=()=>{settings.forEach(p=>p[key]=Number($(key).value));sync();dirty=true;$(key+'Value').textContent=Math.round(settings[selected][key]*100)+' %'};
+$('copySettings').onclick=async()=>{const p=settings[selected],report=['Barva: '+p.color.toUpperCase(),'Neprůhlednost: '+Math.round(p.opacity*100)+' %','Průhlednost: '+Math.round((1-p.opacity)*100)+' %','Odlesky: '+Math.round(p.reflection*100)+' %','Drsnost: '+Math.round(p.roughness*100)+' %','Záře: '+Math.round(p.glow*100)+' %','Odraz na hranách: '+Math.round(p.edge*100)+' %','Směr světla: '+angle+'°'].join('\n');$('settingsText').value=report;try{await navigator.clipboard.writeText(report);$('copyStatus').textContent='Zkopírováno.';$('settingsText').hidden=true}catch{$('settingsText').hidden=false;$('settingsText').select();$('copyStatus').textContent='Vyber a zkopíruj text s hodnotami.'}};
+$('reset').onclick=()=>{settings.forEach((p,i)=>settings[i]={...presets[i]});angle=ShadowMaterials.defaults.angle;$('light').value=angle;$('lightValue').textContent=angle+'°';sync();dirty=true};
+$('background').onchange=()=>{$('cards').className='shadow-cards '+$('background').value+(single?' single':'')};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Pokračovat':'Pozastavit';$('pause').setAttribute('aria-pressed',String(paused))};
+$('flip').onclick=()=>{flip=!flip;dirty=true;$('flip').setAttribute('aria-pressed',String(flip))};
+$('motion').onchange=async()=>{const token=++seq,id=$('motion').value;$('status').textContent='Načítám pohyb…';try{await rig.prepareMode(id);if(token!==seq)return;mode=id;clock=0;$('status').textContent=''}catch(e){if(token===seq){$('motion').value=mode;$('status').textContent='Pohyb se nepodařilo načíst.'}}};
+$('bare').onclick=()=>{bare=!bare;dirty=true;$('bare').setAttribute('aria-pressed',String(bare));$('bare').textContent=bare?'Zobrazit materiály':'Porovnat s panáčkem'};
+$('light').oninput=()=>{angle=Number($('light').value);$('lightValue').textContent=angle+'°';dirty=true;sync()};
+new ResizeObserver(()=>{dirty=true}).observe($('cards'));
+function draw(now){raf=0;if(!active)return;if(last&&!paused&&ready)clock+=Math.min(.1,(now-last)/1000);last=now;if(ready){const n=counts[mode],frame=Math.floor(clock*n/(periods[mode]||n/30))%n,key=mode+':'+frame;if(!dirty&&previous===key){schedule();return}dirty=false;previous=key;const base=rig.bareSprite(mode,frame),original=null;for(let i=0;i<cards.length;i++){const {b,c,g,label}=cards[i];if(b.hidden)continue;label.textContent=bare&&i===selected?'Původní panáček – reference':settings[i].name;const dpr=Math.min(3,window.devicePixelRatio||1),w=Math.max(1,Math.round(c.clientWidth*dpr)),h=Math.max(1,Math.round(c.clientHeight*dpr));if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.clearRect(0,0,w,h);g.save();if(flip){g.translate(c.width,0);g.scale(-1,1)}if(bare&&i===selected){const scale=Math.min(w/base.width,h/base.height);g.drawImage(base,(w-base.width*scale)/2,(h-base.height*scale)/2,base.width*scale,base.height*scale)}else ShadowMaterials.paint(g,base,original,settings[i],0,0,c.width,c.height,clock,angle);g.restore()}}schedule()}
+function schedule(){if(active&&!raf)raf=requestAnimationFrame(draw)}
+$('single').onclick=()=>{single=!single;$('single').setAttribute('aria-pressed',String(single));$('single').textContent=single?'Všechny materiály':'Jeden materiál';$('cards').classList.toggle('single',single);select(selected);dirty=true;schedule()};
+function activate(on){active=on;last=0;dirty=true;if(!on){if(raf)cancelAnimationFrame(raf);raf=0;return}if(!started){started=true;rig.prepare().then(()=>{ready=true;$('status').textContent='';schedule()}).catch(e=>{$('status').textContent='Postavu se nepodařilo načíst. Obnov stránku.';console.error(e)})}else schedule()}
+select(0);
+document.addEventListener('lab-panel-change',e=>activate(e.detail==='stin'));
+})();

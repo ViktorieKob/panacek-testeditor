@@ -1,0 +1,81 @@
+/* Permanent work areas, not transformed overflowing document columns. */
+html.ps-lab-workbench{width:100%;height:100%;overflow:hidden;--lab-border:#454867;--lab-panel:#1c2033;--lab-ink:#f7f4ff;--lab-muted:#c6c5dc}
+html.ps-lab-workbench body{display:flex!important;flex-direction:column!important;width:var(--ps-app-width,100%)!important;height:var(--ps-app-height,100dvh)!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:hidden!important;padding:var(--ps-safe-top,0px) var(--ps-safe-right,0px) var(--ps-safe-bottom,0px) var(--ps-safe-left,0px)!important;box-sizing:border-box!important;color:var(--lab-ink);background:#101324}
+html.ps-lab-workbench body :is(#puppet-panel,#shadow-panel){display:grid;grid-template-columns:minmax(172px,22%) minmax(0,1fr) minmax(220px,29%);grid-template-rows:minmax(0,1fr);flex:1 1 0;min-width:0;min-height:0;width:100%;max-width:none!important;max-height:none;overflow:hidden;position:relative;margin:0!important;padding:6px!important;gap:6px!important}
+html.ps-lab-workbench body :is(#puppet-panel,#shadow-panel)[hidden]{display:none!important}
+html.ps-lab-workbench #puppet-panel>aside#ps-lab-select,html.ps-lab-workbench #puppet-panel>aside#lab-wardrobe,html.ps-lab-workbench #shadow-panel>.lab-shadow-left,html.ps-lab-workbench #shadow-panel>.shadow-settings{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column;align-items:stretch;gap:5px;min-width:0!important;min-height:0!important;width:auto!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain;border:1px solid var(--lab-border)!important;border-radius:9px!important;background:var(--lab-panel)!important;padding:7px!important;margin:0!important;box-shadow:none!important;z-index:1!important}
+html.ps-lab-workbench #puppet-panel>aside#ps-lab-select{grid-column:1;grid-row:1}
+html.ps-lab-workbench #puppet-panel>aside#lab-wardrobe{grid-column:3;grid-row:1;overflow:hidden!important}
+.lab-pane-title{flex:0 0 auto;font:700 14px/1.2 system-ui!important;margin:0 0 4px!important;padding:2px 0 5px!important;color:#ffd891;border-bottom:1px solid #454867}
+html.ps-lab-workbench #puppet-panel>article{grid-column:2;grid-row:1;position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;gap:5px!important;align-self:stretch!important;min-width:0!important;min-height:0!important;height:100%!important;max-height:none!important;overflow:hidden!important;border:1px solid var(--lab-border);background:#171a2c;border-radius:9px;padding:5px!important;margin:0!important}
+html.ps-lab-workbench #puppet-panel article>section{display:flex!important;flex:1 1 0;min-width:0!important;min-height:0!important;height:auto!important;overflow:hidden;border-radius:7px!important;align-items:stretch!important;padding:3px!important;background:radial-gradient(ellipse at 50% 70%,#424760,#262b41 85%)}
+html.ps-lab-workbench #puppet-panel section figure{display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:0;height:100%;overflow:hidden;margin:0}
+html.ps-lab-workbench #puppet-panel section canvas{display:block;flex:1 1 0;width:100%!important;height:0!important;min-height:0;min-width:0;max-height:none!important;object-fit:contain!important}
+html.ps-lab-workbench #puppet-panel section figcaption{flex:0 0 auto;font-size:12px;line-height:1.2;padding:3px!important;margin:0!important}
+html.ps-lab-workbench #puppet-panel article footer{display:flex;align-items:center;justify-content:center;min-height:16px;margin:0!important;flex:0 0 auto}
+html.ps-lab-workbench #puppet-panel article output{margin:0;font:12px/1.2 system-ui;color:#ffd891}
+html.ps-lab-workbench #puppet-panel article>p{display:block!important;flex:0 0 auto;font:11px/1.2 system-ui!important;margin:0!important;color:var(--lab-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ps-lab-workbench #puppet-panel article>p:empty,html.ps-lab-workbench .lab-internal{display:none!important}
+html.ps-lab-workbench #seek{margin:0;min-height:20px;flex:0 0 20px}
+html.ps-lab-workbench :is(#puppet-panel,#shadow-panel) :is(button,select){min-height:34px!important;max-width:100%;padding:5px 7px!important;font:550 13px/1.2 system-ui!important;border:1px solid #625a7c!important;border-radius:7px!important;background:#29273e;color:#f7f4ff;white-space:normal;overflow-wrap:anywhere}
+html.ps-lab-workbench :is(#puppet-panel,#shadow-panel) button[aria-pressed=true]{background:#51456c!important;border-color:#ffd891!important;color:#fff3dc!important}
+html.ps-lab-workbench #motions{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column}
+html.ps-lab-workbench #motions .row{flex:0 0 auto;gap:3px}
+html.ps-lab-workbench #motions .row button{min-width:29px!important;width:29px!important;padding:3px!important;font-size:20px!important}
+html.ps-lab-workbench #motions nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:4px;margin:5px 0 0!important;overflow:auto;min-height:0}
+html.ps-lab-workbench #motions nav button{min-width:0}
+html.ps-lab-workbench #closet{display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:0;gap:4px;overflow:hidden}
+html.ps-lab-workbench #closet>label{display:none}
+html.ps-lab-workbench #presets{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0;flex:0 0 auto}
+html.ps-lab-workbench #wardrobe-category{flex:0 0 auto;margin:0!important;width:100%;font-size:13px!important}
+html.ps-lab-workbench #garments{min-height:45px;flex:1 1 0;overflow:auto;overscroll-behavior:contain;align-content:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+html.ps-lab-workbench #garments button{font-size:12px!important;min-height:34px!important}
+html.ps-lab-workbench .wardrobe-detail{flex:0 1 auto;min-height:42px;max-height:52%;margin:0!important;overflow:auto;overscroll-behavior:contain;padding:5px!important;background:#202238!important;border:1px solid #454867!important;border-radius:7px!important}
+html.ps-lab-workbench .wardrobe-detail .row{gap:4px}
+html.ps-lab-workbench #wardrobe-current{font-size:12px!important;overflow-wrap:anywhere}
+html.ps-lab-workbench #wardrobe-remove{min-height:30px!important;padding:4px!important;font-size:12px!important}
+html.ps-lab-workbench #wardrobe-colors{gap:4px;margin-top:3px}
+html.ps-lab-workbench .color-pick{font:11px/1.2 system-ui;gap:3px}
+html.ps-lab-workbench .color-pick input{height:30px;margin:0}
+html.ps-lab-workbench #shirt-decoration{grid-template-columns:1fr;gap:4px;margin-top:5px;padding-top:5px}
+html.ps-lab-workbench #shirt-decoration label{font-size:12px}
+html.ps-lab-workbench #shirt-decoration select{width:100%}
+html.ps-lab-workbench #wardrobe-clear{margin-top:5px}
+html.ps-lab-workbench #shadow-panel>.lab-shadow-left{grid-column:1;grid-row:1}
+html.ps-lab-workbench #shadow-panel>.shadow-comparison{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden!important;padding:5px!important;margin:0!important;border-radius:9px!important}
+html.ps-lab-workbench #shadow-panel>.shadow-settings{grid-column:3;grid-row:1}
+html.ps-lab-workbench #shadow-panel .shadow-tools label{flex:0 0 auto;min-width:0;width:100%;font:12px/1.2 system-ui}
+html.ps-lab-workbench #shadow-panel .shadow-settings label{font:12px/1.2 system-ui;display:flex;gap:2px}
+html.ps-lab-workbench #shadow-panel .shadow-settings input[type=range]{margin:0;height:20px}
+html.ps-lab-workbench #shadow-panel .shadow-settings input[type=color]{height:32px}
+html.ps-lab-workbench #shadow-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;min-height:0;flex:1 1 0;overflow:hidden}
+html.ps-lab-workbench #shadow-cards.single{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+html.ps-lab-workbench #shadow-cards .shadow-card{display:flex;flex-direction:column;align-items:stretch;min-height:0!important;min-width:0;overflow:hidden;padding:0!important;border-radius:7px!important}
+html.ps-lab-workbench #shadow-cards .shadow-card:not([hidden]) canvas{flex:1 1 0;min-height:0;width:100%;height:0!important;object-fit:contain}
+html.ps-lab-workbench #shadow-cards .shadow-card span{font:11px/1.2 system-ui;padding:3px!important;flex:0 0 auto;white-space:normal}
+html.ps-lab-workbench #shadow-status{flex:0 0 auto;margin:3px 0 0!important;font-size:11px}
+html.ps-lab-workbench #shadow-status:empty{display:none}
+html.ps-lab-workbench [hidden]{display:none!important}
+/* Match the logical landscape dimensions, not the physical portrait width. */
+html.ps-lab-workbench.ps-phone body :is(#puppet-panel,#shadow-panel){grid-template-columns:minmax(132px,23%) minmax(0,1fr) minmax(166px,30%);gap:4px!important;padding:4px!important}
+html.ps-lab-workbench.ps-phone #puppet-panel>aside,html.ps-lab-workbench.ps-phone #shadow-panel>.lab-shadow-left,html.ps-lab-workbench.ps-phone #shadow-panel>.shadow-settings{padding:5px!important}
+html.ps-lab-workbench.ps-phone #puppet-panel #motions nav button{font-size:12px!important;min-height:32px!important}
+html.ps-lab-workbench.ps-phone #shadow-panel .shadow-card span{font-size:10px;overflow:hidden}
+html.ps-lab-workbench.ps-phone .ps-workbench-bar .ps-workbench-tool{padding:0 7px!important}
+html.ps-lab-workbench.ps-phone #puppet-panel article>p{font-size:10px!important}
+@media (max-width:680px) and (orientation:landscape),(max-height:680px) and (orientation:portrait){
+ html.ps-lab-workbench.ps-phone #motions nav{grid-template-columns:1fr}
+ html.ps-lab-workbench.ps-phone #shadow-cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+ html.ps-lab-workbench.ps-phone #shadow-cards.single{grid-template-columns:1fr;grid-template-rows:1fr}
+}
+html.ps-lab-workbench .lab-pane-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 auto;min-height:31px;border-bottom:1px solid #454867;margin-bottom:1px;padding-bottom:3px}
+html.ps-lab-workbench .lab-pane-heading .lab-pane-title{border:0;padding:0!important;margin:0!important}
+html.ps-lab-workbench .lab-pane-actions{display:flex;gap:3px}
+html.ps-lab-workbench #puppet-panel :is(#prev,#next){min-height:28px!important;min-width:28px;width:28px;padding:0!important;font-size:19px!important}
+html.ps-lab-workbench #puppet-panel #wardrobe-clear{width:auto;min-height:28px!important;font-size:12px!important;margin:0!important;padding:3px 6px!important}
+html.ps-lab-workbench #motions .row select{width:100%;flex:1}
+html.ps-lab-workbench #color-reset{font-size:12px!important;min-height:28px!important;padding:3px!important}
+html.ps-lab-workbench.ps-phone #garments button{min-height:30px!important;padding:4px!important}
+html.ps-lab-workbench.ps-phone :is(#setA,#setB,#wardrobe-category){min-height:30px!important;padding:4px 6px!important}
+html.ps-lab-workbench.ps-phone .wardrobe-detail{max-height:48%;min-height:48px}
+html.ps-lab-workbench.ps-phone .color-pick input{height:25px}

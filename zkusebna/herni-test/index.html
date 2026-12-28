@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="cs"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Hratelný test panáčka</title>
+<link rel="stylesheet" href="play.css?v=landscape-1">
+<link rel="apple-touch-icon" sizes="180x180" href="/panacek-testeditor/zkusebna/app-icons/lab.png"><link rel="icon" type="image/png" href="/panacek-testeditor/zkusebna/app-icons/lab.png"><link rel="stylesheet" href="/panacek-testeditor/zkusebna/ps-landscape.css?v=1"><script src="/panacek-testeditor/zkusebna/ps-landscape.js?v=1"></script><link rel="stylesheet" href="/panacek-testeditor/zkusebna/ps-in-app-select.css?v=1"><script src="/panacek-testeditor/zkusebna/ps-in-app-select.js?v=1" defer></script></head><body><main>
+<header><div><a href="/panacek-testeditor/zkusebna/zkusebna-panacka/">‹ Zkušebna panáčka</a><h1>Hratelný test</h1></div><div class="top-actions"><label class="scenario-label"><span>Scéna</span><select id="scenario" disabled aria-label="Testovací scéna"><option value="basic">Základní pohyb</option></select></label><button id="shadow" aria-pressed="false" title="Zapnout zpožděný stín">Stín</button><button id="restart">Od začátku</button></div></header>
+<div id="stage"><canvas id="game" aria-label="Testovací plošinovková dráha"></canvas><div class="hud"><span id="pose" role="status">Načítám panáčka…</span><span id="goal"></span></div>
+<div class="touch" aria-label="Dotykové ovládání"><div><button data-key="left" aria-label="Doleva">←</button><button data-key="right" aria-label="Doprava">→</button></div><div><button data-key="up" aria-label="Nahoru" hidden>↑</button><button data-key="down" aria-label="Dolů / plazení">↓</button><button data-key="climb" hidden>Držet / pustit</button><button data-key="use" hidden>Použít</button><button data-key="throw" hidden>Hodit</button><button data-key="wand" hidden>Kouzlit</button><button data-key="dropHose" hidden>Položit hadici</button><button data-key="slide">Skluz</button><button data-key="jump">Skok ↑</button></div></div></div>
+<div class="toolbar"><p id="scenario-tip">Šipky / A D · mezerník skok · Shift skluz · ↓ plazení</p><button id="closet" aria-expanded="false">Šatník</button></div>
+<section id="wardrobe" hidden><h2>Šatník v pohybu</h2><p>Vzhled je jen pro tento test a neukládá se do profilu.</p><div id="slots"></div><div id="styles"><label>Upravit<select id="stylePart"></select></label><label id="mainColorLabel">Hlavní barva<input type="color" id="mainColor"></label><label id="accentColorLabel">Doplňková barva<input type="color" id="accentColor"></label><label id="patternLabel">Vzor<select id="pattern"></select></label><label id="printLabel">Potisk<select id="print"></select></label><label id="placementLabel">Umístění<select id="placement"></select></label></div><p id="wardStatus" role="status"></p></section>
+<p class="scope">Izolovaný runtime: fyzika V610, nové animace vody, lana, nástrojů, nízkého schodu a manipulace s předměty, ovladačů, zámků a navijáku. Neovlivňuje levely ani profil.</p>
+</main>
+<script src="engine/wardrobe.js"></script>
+<script src="engine/props.js"></script>
+<script src="engine/editor-workshop.js"></script>
+<script src="engine/terrain-sprites.js"></script>
+<script src="engine/editor-blocks.js"></script>
+<script src="engine/editor-machines.js?v=access-motion-1"></script>
+<script src="engine/editor-weather.js"></script>
+<script src="engine/editor-model.js"></script>
+<script src="engine/editor-background.js"></script>
+<script src="engine/editor-expansion.js?v=batch-motion-2"></script>
+<script src="engine/editor-visual-effects.js"></script>
+<script src="engine/editor-material-library.js"></script>
+<script src="engine/editor-lighting.js"></script>
+<script src="engine/shadow-materials.js?v=motion-worker-6"></script>
+<script src="/panacek-testeditor/zkusebna/editor-puppet.js?v=lever-reach-1"></script>
+<script src="engine/editor-winter.js"></script>
+<script src="engine/editor-runtime.js?v=pressure-paced-1"></script>
+<script src="engine/editor-sign.js"></script>
+<script src="engine/editor-help.js"></script>
+<script src="scenarios.js?v=lever-reach-1"></script>
+<script src="play.js?v=studio-link-1"></script></body></html>
