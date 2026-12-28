@@ -70,6 +70,136 @@ window.previewShape=(ref,bitmap)=>{
   const b=el.getBoundingClientRect()
   paint((e.clientX-b.left)*w/b.width,(e.clientY-b.top)*h/b.height)
  }
+ installMotion(ref,bitmap,geometry,paint)
  addEventListener('pagehide',()=>bitmap.close(),{once:true})
+}
+const editorStudioWorldBounds=new WeakMap()
+function editorActorPolygon(actor,body){
+  const half=actor.halfWidth||12,angle=actor.bodyAngle||0;
+  return [[-half,-body],[half,-body],[half,0],[-half,0]].map(([x,y])=>[actor.x+x*Math.cos(angle)-y*Math.sin(angle),actor.y+x*Math.sin(angle)+y*Math.cos(angle)]);
+}
+
+function editorBlockContact(actor,body,polygon) {
+  // The original SAT axes and tie order are kept exactly. A far, unrotated
+  // actor can be rejected without allocating its corners or any SAT axes.
+  const angle=actor.bodyAngle||0,half=actor.halfWidth||12;
+  if(!angle&&body>=0&&half>=0&&polygon.length){
+    const cached=editorStudioWorldBounds.get(polygon);
+    let {left,right,top,bottom}=cached||{left:Infinity,right:-Infinity,top:Infinity,bottom:-Infinity};
+    if(!cached)for(const point of polygon){
+      left=Math.min(left,point[0]);right=Math.max(right,point[0]);
+      top=Math.min(top,point[1]);bottom=Math.max(bottom,point[1]);
+    }
+    // Strict separation only; the precise original epsilon stays in SAT.
+    if(actor.x+half<left||actor.x-half>right||actor.y<top||actor.y-body>bottom)return null;
+  }
+  const actorPolygon=editorActorPolygon(actor,body);
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  let result=null;
+  function axis(nx,ny){
+    let min=Infinity,max=-Infinity,low=Infinity,high=-Infinity;
+    for(const point of polygon){
+      const p=point[0]*nx+point[1]*ny;
+      min=Math.min(min,p);max=Math.max(max,p);
+    }
+    for(const point of actorPolygon){
+      const p=point[0]*nx+point[1]*ny;
+      low=Math.min(low,p);high=Math.max(high,p);
+    }
+    if(high<=min+.0001||low>=max-.0001)return false;
+    const negative=min-high,positive=max-low;
+    const depth=Math.abs(negative)<positive?negative:positive;
+    if(!result||Math.abs(depth)<result.depth)result={x:nx*depth,y:ny*depth,depth:Math.abs(depth),nx:nx*Math.sign(depth),ny:ny*Math.sign(depth)};
+    return true;
+  }
+  if(!axis(cos,sin)||!axis(-sin,cos))return null;
+  for(let i=0;i<polygon.length;i++){
+    const next=polygon[(i+1)%polygon.length];
+    const dx=next[0]-polygon[i][0],dy=next[1]-polygon[i][1],length=Math.hypot(dx,dy);
+    if(length&&!axis(-dy/length,dx/length))return null;
+  }
+  return result;
+}
+
+function installMotion(ref,bitmap,geometry,paint){
+ const toggle=document.querySelector('#motion'),bar=document.querySelector('#controls')
+ if(ref.type!=='block')return
+ toggle.hidden=false
+ const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+ const status=document.querySelector('output')
+ const scale=180/Math.max(bitmap.width,bitmap.height)
+ const w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale))
+ const left=130-w/2,top=90
+ const polygons=geometry.pieces.map(piece=>piece.map(([x,y])=>[left+w*x,top+h*y]))
+ const original=[canvas.width,canvas.height,canvas.onpointerdown]
+ let frame=0,prev=0,acc=0,running=false,actor,dir=0
+ function start(x=130){
+  actor={x,y:40,vy:0,grounded:false,halfWidth:12}
+  dir=0
+ }
+ function step(){
+  actor.vy=Math.min(360,actor.vy+1100/120)
+  actor.x+=dir*84/120
+  actor.y+=actor.vy/120
+  actor.grounded=false
+  for(let i=0;i<3;i++){
+   let hit=false
+   for(const polygon of polygons){
+    const c=editorBlockContact(actor,32,polygon)
+    if(!c)continue
+    hit=true
+    actor.x+=c.x;actor.y+=c.y
+    if(c.ny<-.55&&actor.vy>=0){actor.grounded=true;actor.vy=0}
+    if(c.ny>.55&&actor.vy<0)actor.vy=0
+   }
+   if(!hit)break
+  }
+ }
+ function draw(t){
+  if(!running)return
+  acc+=Math.min(60,t-prev);prev=t
+  while(acc>=1000/120){step();acc-=1000/120}
+  ctx.setTransform(3,0,0,3,0,0)
+  ctx.clearRect(0,0,260,top+h+30)
+  ctx.drawImage(bitmap,left,top,w,h)
+  const {x,y}=actor
+  ctx.fillStyle='#ffd798';ctx.beginPath();ctx.arc(x,y-23,9,0,Math.PI*2);ctx.fill()
+  ctx.fillStyle='#342534';ctx.fillRect(x-5,y-25,2,3);ctx.fillRect(x+3,y-25,2,3)
+  ctx.fillStyle='#e56757';ctx.fillRect(x-7,y-14,14,10)
+  ctx.fillStyle='#b9e1ff';ctx.fillRect(x-7,y-4,5,4);ctx.fillRect(x+2,y-4,5,4)
+  ctx.strokeStyle='#50eac4';ctx.lineWidth=.6;ctx.strokeRect(x-12,y-32,24,32)
+  const fell=y>top+h+62||x<0||x>260
+  const label=fell?'Pád · klepni na plochu':actor.grounded?'Na povrchu':'Ve vzduchu'
+  if(status.textContent!==label)status.textContent=label
+  if(!fell)frame=requestAnimationFrame(draw)
+  else frame=0
+ }
+ function restart(x){
+  start(x)
+  if(!frame){prev=performance.now();frame=requestAnimationFrame(draw)}
+ }
+ toggle.onclick=()=>{
+  running=!running
+  bar.hidden=!running
+  toggle.textContent=running?'Obrys':'Zkusit pohyb'
+  if(running){
+   canvas.width=780;canvas.height=3*(top+h+30)
+   canvas.onpointermove=null
+   canvas.onpointerdown=e=>{const b=canvas.getBoundingClientRect();restart((e.clientX-b.left)*260/b.width)}
+   restart()
+  }else{
+   cancelAnimationFrame(frame);frame=0
+   canvas.width=original[0];canvas.height=original[1]
+   canvas.onpointerdown=canvas.onpointermove=original[2]
+   paint()
+  }
+ }
+ for(const button of bar.querySelectorAll('[data-dir]')){
+  button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);dir=Number(button.dataset.dir)}
+  button.onlostpointercapture=button.onpointercancel=button.onpointerup=()=>dir=0
+ }
+ document.querySelector('#jump').onclick=()=>{if(actor.grounded){actor.vy=-250;actor.grounded=false}}
+ document.querySelector('#restart').onclick=()=>restart()
+ window.addEventListener('blur',()=>dir=0)
 }
 
