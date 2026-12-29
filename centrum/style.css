@@ -1,0 +1,497 @@
+/*
+  1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+  2. Remove default margins and padding
+  3. Reset all borders.
+*/
+
+*,
+::after,
+::before,
+::backdrop,
+::file-selector-button {
+  box-sizing: border-box; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 2 */
+  border: 0 solid; /* 3 */
+}
+
+/*
+  1. Use a consistent sensible line-height in all browsers.
+  2. Prevent adjustments of font size after orientation changes in iOS.
+  3. Use a more readable tab size.
+  4. Use the user's configured `sans` font-family by default.
+  5. Use the user's configured `sans` font-feature-settings by default.
+  6. Use the user's configured `sans` font-variation-settings by default.
+  7. Disable tap highlights on iOS.
+*/
+
+html,
+:host {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+  tab-size: 4; /* 3 */
+  font-family: --theme(
+    --default-font-family,
+    ui-sans-serif,
+    system-ui,
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol',
+    'Noto Color Emoji'
+  ); /* 4 */
+  font-feature-settings: --theme(--default-font-feature-settings, normal); /* 5 */
+  font-variation-settings: --theme(--default-font-variation-settings, normal); /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+  1. Add the correct height in Firefox.
+  2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+  3. Reset the default border style to a 1px solid border.
+*/
+
+hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+  Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([title]) {
+  -webkit-text-decoration: underline dotted;
+  text-decoration: underline dotted;
+}
+
+/*
+  Remove the default font size and weight for headings.
+*/
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+  Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a {
+  color: inherit;
+  -webkit-text-decoration: inherit;
+  text-decoration: inherit;
+}
+
+/*
+  Add the correct font weight in Edge and Safari.
+*/
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+/*
+  1. Use the user's configured `mono` font-family by default.
+  2. Use the user's configured `mono` font-feature-settings by default.
+  3. Use the user's configured `mono` font-variation-settings by default.
+  4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code,
+kbd,
+samp,
+pre {
+  font-family: --theme(
+    --default-mono-font-family,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    'Liberation Mono',
+    'Courier New',
+    monospace
+  ); /* 1 */
+  font-feature-settings: --theme(--default-mono-font-feature-settings, normal); /* 2 */
+  font-variation-settings: --theme(--default-mono-font-variation-settings, normal); /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+  Add the correct font size in all browsers.
+*/
+
+small {
+  font-size: 80%;
+}
+
+/*
+  Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+/*
+  1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+  2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+  3. Remove gaps between table borders by default.
+*/
+
+table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+  Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring {
+  outline: auto;
+}
+
+/*
+  Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress {
+  vertical-align: baseline;
+}
+
+/*
+  Add the correct display in Chrome and Safari.
+*/
+
+summary {
+  display: list-item;
+}
+
+/*
+  Make lists unstyled by default.
+*/
+
+ol,
+ul,
+menu {
+  list-style: none;
+}
+
+/*
+  1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+  2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+      This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+  Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/*
+  1. Inherit font styles in all browsers.
+  2. Remove border radius in all browsers.
+  3. Remove background color in all browsers.
+  4. Ensure consistent opacity for disabled states in all browsers.
+*/
+
+button,
+input,
+select,
+optgroup,
+textarea,
+::file-selector-button {
+  font: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  border-radius: 0; /* 2 */
+  background-color: transparent; /* 3 */
+  opacity: 1; /* 4 */
+}
+
+/*
+  Restore default font weight.
+*/
+
+:where(select:is([multiple], [size])) optgroup {
+  font-weight: bolder;
+}
+
+/*
+  Restore indentation.
+*/
+
+:where(select:is([multiple], [size])) optgroup option {
+  padding-inline-start: 20px;
+}
+
+/*
+  Restore space after button.
+*/
+
+::file-selector-button {
+  margin-inline-end: 4px;
+}
+
+/*
+  Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+*/
+
+::placeholder {
+  opacity: 1;
+}
+
+/*
+  Set the default placeholder color to a semi-transparent version of the current text color in browsers that do not
+  crash when using `color-mix(…)` with `currentcolor`. (https://github.com/tailwindlabs/tailwindcss/issues/17194)
+*/
+
+@supports (not (-webkit-appearance: -apple-pay-button)) /* Not Safari */ or
+  (contain-intrinsic-size: 1px) /* Safari 17+ */ {
+  ::placeholder {
+    color: color-mix(in oklab, currentcolor 50%, transparent);
+  }
+}
+
+/*
+  Prevent resizing textareas horizontally by default.
+*/
+
+textarea {
+  resize: vertical;
+}
+
+/*
+  Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+  1. Ensure date/time inputs have the same height when empty in iOS Safari.
+  2. Ensure text alignment can be changed on date/time inputs in iOS Safari.
+*/
+
+::-webkit-date-and-time-value {
+  min-height: 1lh; /* 1 */
+  text-align: inherit; /* 2 */
+}
+
+/*
+  Prevent height from changing on date/time inputs in macOS Safari when the input is set to `display: block`.
+*/
+
+::-webkit-datetime-edit {
+  display: inline-flex;
+}
+
+/*
+  Remove excess padding from pseudo-elements in date/time inputs to ensure consistent height across browsers.
+*/
+
+::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+::-webkit-datetime-edit,
+::-webkit-datetime-edit-year-field,
+::-webkit-datetime-edit-month-field,
+::-webkit-datetime-edit-day-field,
+::-webkit-datetime-edit-hour-field,
+::-webkit-datetime-edit-minute-field,
+::-webkit-datetime-edit-second-field,
+::-webkit-datetime-edit-millisecond-field,
+::-webkit-datetime-edit-meridiem-field {
+  padding-block: 0;
+}
+
+/*
+  Center dropdown marker shown on inputs with paired `<datalist>`s in Chrome. (https://github.com/tailwindlabs/tailwindcss/issues/18499)
+*/
+
+::-webkit-calendar-picker-indicator {
+  line-height: 1;
+}
+
+/*
+  Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+  Correct the inability to style the border radius in iOS Safari.
+*/
+
+button,
+input:where([type='button'], [type='reset'], [type='submit']),
+::file-selector-button {
+  appearance: button;
+}
+
+/*
+  Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+  Make elements with the HTML hidden attribute stay hidden by default.
+*/
+
+[hidden]:where(:not([hidden='until-found'])) {
+  display: none !important;
+}
+
+:root{--ink:#f7f4ff;--muted:#c6c5dc;--line:#454867;--paper:#101324;--teal:#ffd891;--soft:#252b42}
+*{box-sizing:border-box}html{background:var(--paper)}body{margin:0;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #ffd891;outline-offset:3px}button,a{-webkit-tap-highlight-color:transparent}a{color:var(--teal)}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,calc(4 * var(--ps-vw, 1vw)),35px);line-height:1.16;letter-spacing:-.04em;font-weight:730}h2{font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-.02em}h3{font-size:16px;line-height:1.3;font-weight:680}small,.small{font-size:12px}svg{flex-shrink:0}p{overflow-wrap:anywhere}
+.appHeader{background:#191d31;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}.headerInner,.mainNav{max-width:900px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}.headerInner{padding-bottom:9px}.brand{display:flex;gap:10px;align-items:center;min-width:0}.brand b{font-size:16px;display:block;line-height:1.3}.brand small{display:block;color:var(--muted);font-size:12px}.brandmark{position:relative;width:35px;height:35px;border-radius:11px;background:#302442;flex-shrink:0}.brandmark span{position:absolute;height:19px;width:10px;top:8px;left:8px;background:#ffd891;border-radius:7px}.brandmark span+span{left:18px;background:#c6a9f4;transform:rotate(12deg)}.headerActions,.buttonRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mainNav{justify-content:flex-start;padding-top:0;padding-bottom:0;gap:18px}.mainNav button{border:0;border-bottom:3px solid transparent;background:none;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px 10px;color:var(--muted);font-weight:620}.mainNav button.selected{border-color:var(--teal);color:var(--teal)}.content{max-width:900px;margin:auto;padding:24px 22px 65px;display:flex;flex-direction:column;gap:16px}.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:1px 0 2px}.heading p{color:var(--muted);margin-top:5px}.sync{color:var(--muted);font-size:11px;white-space:nowrap}.panel{background:#191d31;border:1px solid var(--line);border-radius:15px;padding:19px;min-width:0}.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.sectionHead p{color:var(--muted);font-size:13px;margin-top:3px}.minePanel{border-color:#536b65;background:#192e33}.mineHeading{display:flex;align-items:center;gap:12px}.mineIcon{width:44px;height:44px;border-radius:12px;background:#294a43;display:grid;place-items:center;color:#aeece4}.bigNumber{font-size:33px;line-height:1;color:#aeece4}.taskRow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:13px 0}.taskRow:hover{background:#242842}.rowBody{min-width:0;flex:1}.rowBody>b{font-size:15px;line-height:1.32;display:block;font-weight:660;overflow-wrap:anywhere}.rowMeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}.rowBody p{margin-top:6px;font-size:13px;color:#d0cde4;line-height:1.4}.taskRow>svg{color:#c6c5dc}.flag,.ownerBadge{display:inline-flex;font-size:11px;line-height:1.3;font-weight:650;padding:3px 6px;border-radius:5px;max-width:100%;white-space:normal}.flag{background:#302442;color:#d3c7eb}.status-5{background:#24483b;color:#b4efce}.status-3{background:#3e2d56;color:#dcc2ff}.status-2{background:#283c60;color:#b8dcff}.status-4,.priority-0{background:#512b35;color:#ffb0ac}.status-0,.status-1{background:#4a3925;color:#ffd891}.ownerBadge.mine{background:#24483b;color:#b4efce}.ownerBadge.chat{background:#243b4c;color:#aeece4}.ownerBadge.unknown,.ownerBadge.external{color:#d0c8b7;background:#393443}.criticalDot{color:#ffb0ac;font-size:11px}.progressHeadline{display:flex;align-items:baseline;gap:9px;margin:6px 0 12px}.progressHeadline strong{font-size:34px;line-height:1;font-weight:750;letter-spacing:-.04em}.progressHeadline strong small{font-size:21px;color:#c6c5dc;font-weight:500;letter-spacing:-.01em}.progressHeadline span{color:var(--muted)}.segmentBar{height:9px;background:#30354f;border-radius:9px;display:flex;overflow:hidden;gap:2px}.legend{display:flex;gap:8px 14px;flex-wrap:wrap;margin:11px 0 14px}.legend button{background:none;border:0;padding:0;display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}.legend i{width:8px;height:8px;border-radius:50%}.legend b{color:var(--ink)}.otherOwners{border-top:1px solid var(--line)}.otherOwners button{display:flex;align-items:center;gap:9px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}.otherOwners span{flex:1}.otherOwners svg{color:var(--muted)}.muted{color:var(--muted)}.progressPanel>.small{margin-top:10px}.lastPanel{padding-bottom:6px}.areaShortcut{background:#191d31;border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;gap:12px;padding:16px;text-align:left}.areaShortcut>div{flex:1}.areaShortcut small{display:block;color:var(--muted)}.areaShortcut>svg:first-child{color:var(--teal)}.areaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.areaTile{background:#191d31;border:1px solid var(--line);border-radius:13px;text-align:left;padding:15px;display:flex;gap:11px;align-items:center}.categoryIcon{width:43px;height:43px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}.areaTile>div{flex:1;min-width:0}.areaTile h3{margin-bottom:9px;overflow-wrap:anywhere}.areaTile small{color:var(--muted);display:block;margin-top:5px}.areaTile .segmentBar{height:5px}.areaTile>svg{color:var(--muted)}.menuList{padding:0 16px}.menuList button{width:100%;display:flex;align-items:center;gap:13px;border:0;border-bottom:1px solid var(--line);padding:17px 0;background:none;text-align:left}.menuList button:last-child{border:0}.menuList span{flex:1}.menuList svg{color:var(--teal)}.back,.textBtn{background:none;border:0;color:var(--teal);font-weight:650;display:inline-flex;align-items:center;gap:4px;padding:4px 0;font-size:13px;align-self:start}.sectionHead .textBtn{white-space:nowrap;align-self:center}.segmented{display:flex;background:#282b40;border-radius:9px;padding:3px;gap:3px}.segmented button{flex:1;border:0;border-radius:7px;background:none;padding:9px;font-weight:600;color:var(--muted)}.segmented button.selected{background:#191d31;color:var(--ink);box-shadow:0 1px 3px #0001}.search{display:flex;align-items:center;gap:10px;background:#191d31;border:1px solid var(--line);border-radius:9px;padding:0 12px;color:var(--muted)}.search input{padding:12px 0;border:0;background:none;flex:1;width:100%;min-width:0;outline:none}.filterLine{display:flex;align-items:start;gap:12px;flex-wrap:wrap}.filterMore{flex:1;min-width:125px}.filterMore summary{padding:9px 0;color:var(--teal);font-weight:600}.filterGrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.listCount{font-size:13px;color:var(--muted);margin:-8px 0}.compactList{padding:0 16px}.compactList .taskRow:first-child{border:0}.empty{padding:24px;text-align:center;color:var(--muted)}.moreButton{margin:12px auto;display:flex!important}.historyList{padding:5px 17px}.historyGroup{padding:14px 0;border-bottom:1px solid var(--line)}.historyGroup:last-child{border:0}.historyGroup>small{color:var(--muted)}.historyGroup .taskRow{border:0;padding:5px 0 8px}.historyGroup details{font-size:13px;color:var(--muted)}.historyGroup details p{margin:8px 0;white-space:pre-wrap}.formPanel{display:grid;gap:14px}.reportText{width:100%;min-height:320px;margin-top:12px;font-size:13px}.primary,.secondary,.iconBtn,.uploadBtn{display:inline-flex;gap:7px;align-items:center;justify-content:center;border-radius:9px;padding:10px 13px;font-weight:650;border:1px solid transparent;text-decoration:none;line-height:1.3}.primary{background:var(--teal);color:white}.secondary,.uploadBtn{background:#191d31;border-color:#454867;color:var(--ink)}.iconBtn{background:transparent;padding:8px;min-width:36px;color:var(--muted);border:0}.error,.notice{display:flex;gap:8px;align-items:center;padding:12px;border-radius:9px;background:#4e2a36;color:#ffb0ac}.notice{background:#24483b;color:#aeece4}.notice .iconBtn{margin-left:auto}.error button{margin-left:auto;text-decoration:underline}details summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}input:not([type=checkbox],[type=file]),textarea,select{min-width:0;color:var(--ink)}select,textarea,.drawerForm input:not([type=file]){background:#191d31;border:1px solid #555a72;padding:10px;border-radius:8px;max-width:100%}textarea{resize:vertical;line-height:1.5}.toggle{display:flex;gap:8px;align-items:center}.overlay{position:fixed;inset:0;z-index:30;background:#080918b0;display:flex;justify-content:center;align-items:center;padding:20px}.drawer{background:#191d31;border-radius:16px;max-width:680px;width:100%;max-height:calc(calc(100 * var(--ps-dvh, 1dvh)) - 40px);overflow:auto;box-shadow:0 16px 70px #0003}.drawerHead{position:sticky;top:0;background:#191d31;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:14px 20px}.drawerHead h2{font-size:15px;color:var(--muted)}.eyebrow{font-size:11px;color:var(--muted)}.readDetail,.drawerForm{padding:20px;display:flex;flex-direction:column;gap:14px}.readDetail h1{font-size:26px}.detailTags{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:13px}.detailDate{font-size:12px;color:var(--muted)}.responsibilityBox{padding:16px;background:#252b42;border:1px solid var(--line);border-radius:12px;display:grid;gap:8px;overflow-wrap:anywhere}.responsibilityBox.mine{background:#24483b;border-color:#536b65}.responsibilityBox.chat{background:#243b4c}.responsibilityBox h2{font-size:20px}.responsibilityBox p{white-space:pre-wrap;line-height:1.5}.whereLink{justify-self:start;margin-top:4px}.detailBreakdown{display:grid;gap:0}.detailBreakdown section{padding:13px 0;border-bottom:1px solid var(--line)}.detailBreakdown h3{margin-bottom:6px}.detailBreakdown p,.detailTech p,.historyItem p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.detailTech{border-top:1px solid var(--line);padding:12px 0;color:var(--muted);font-size:14px}.detailTech>p{margin-top:10px}.panel.detailTech{padding:15px}.feedbackBox{background:#252b42;padding:14px;border-radius:10px;display:grid;gap:10px}.feedbackBox p{font-size:13px;color:var(--muted)}.readActions,.drawerFoot{display:flex;flex-wrap:wrap;gap:8px}.drawerForm label{display:grid;gap:6px;font-weight:600}.drawerForm label input,.drawerForm label textarea,.drawerForm label select{width:100%;font-weight:400}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.handoffEdit{display:grid;gap:11px;background:#252b42;padding:15px;border-radius:10px}.attachments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.attachment{border:1px solid var(--line);border-radius:8px;text-decoration:none;padding:10px;display:grid;gap:5px;overflow-wrap:anywhere}.attachment img{max-width:100%;max-height:210px;object-fit:contain}.attachmentHead,.linkList>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.uploadBtn input{display:none}.related{background:#252b42;padding:10px;text-align:left;border:0;border-radius:8px}.historyItem{border-top:1px solid var(--line);padding:10px 0;color:var(--muted);font-size:13px}.drawerFoot{position:sticky;bottom:-20px;background:#191d31;padding:13px 0;justify-content:flex-end}.drawerForm .uploadBtn{display:flex;align-items:center}.linkList{display:grid;gap:4px;overflow-wrap:anywhere}
+@media(max-width:600px){:where(:root:not(.ps-rotated)) .headerInner{padding:10px 15px 7px}:where(:root:not(.ps-rotated)) .mainNav{padding:0 8px;gap:0;justify-content:space-around}:where(:root:not(.ps-rotated)) .mainNav button{flex:1;font-size:13px;gap:5px;padding:10px 4px 9px}:where(:root:not(.ps-rotated)) .mainNav svg{width:16px}:where(:root:not(.ps-rotated)) .brand b{font-size:15px}:where(:root:not(.ps-rotated)) .brand small{font-size:11px}:where(:root:not(.ps-rotated)) .addBtn span{display:none}:where(:root:not(.ps-rotated)) .addBtn{padding:9px}:where(:root:not(.ps-rotated)) .content{padding:18px 13px 50px;gap:13px}:where(:root:not(.ps-rotated)) .panel{padding:15px}:where(:root:not(.ps-rotated)) .compactList{padding:0 14px}:where(:root:not(.ps-rotated)) .lastPanel{padding-bottom:4px}:where(:root:not(.ps-rotated)) .areaGrid{grid-template-columns:1fr}:where(:root:not(.ps-rotated)) .areaTile{padding:13px}:where(:root:not(.ps-rotated)) .sectionHead h2{font-size:18px}:where(:root:not(.ps-rotated)) .mineHeading{gap:9px}:where(:root:not(.ps-rotated)) .mineIcon{width:37px;height:37px}:where(:root:not(.ps-rotated)) .bigNumber{font-size:28px}:where(:root:not(.ps-rotated)) .taskRow{padding:11px 0}:where(:root:not(.ps-rotated)) .rowMeta{gap:4px}:where(:root:not(.ps-rotated)) .overlay{padding:0;align-items:stretch}:where(:root:not(.ps-rotated)) .drawer{max-height:calc(100 * var(--ps-dvh, 1dvh));border-radius:0}:where(:root:not(.ps-rotated)) .drawerHead{padding:12px 16px}:where(:root:not(.ps-rotated)) .readDetail,:where(:root:not(.ps-rotated)) .drawerForm{padding:16px 16px 35px}:where(:root:not(.ps-rotated)) .heading{align-items:center}:where(:root:not(.ps-rotated)) .sync{font-size:10px}:where(:root:not(.ps-rotated)) .legend{gap:6px 10px}:where(:root:not(.ps-rotated)) .menuList{padding:0 15px}:where(:root:not(.ps-rotated)) .historyList{padding:4px 14px}}
+@media(max-height:600px){:where(:root.ps-rotated) .headerInner{padding:10px 15px 7px}:where(:root.ps-rotated) .mainNav{padding:0 8px;gap:0;justify-content:space-around}:where(:root.ps-rotated) .mainNav button{flex:1;font-size:13px;gap:5px;padding:10px 4px 9px}:where(:root.ps-rotated) .mainNav svg{width:16px}:where(:root.ps-rotated) .brand b{font-size:15px}:where(:root.ps-rotated) .brand small{font-size:11px}:where(:root.ps-rotated) .addBtn span{display:none}:where(:root.ps-rotated) .addBtn{padding:9px}:where(:root.ps-rotated) .content{padding:18px 13px 50px;gap:13px}:where(:root.ps-rotated) .panel{padding:15px}:where(:root.ps-rotated) .compactList{padding:0 14px}:where(:root.ps-rotated) .lastPanel{padding-bottom:4px}:where(:root.ps-rotated) .areaGrid{grid-template-columns:1fr}:where(:root.ps-rotated) .areaTile{padding:13px}:where(:root.ps-rotated) .sectionHead h2{font-size:18px}:where(:root.ps-rotated) .mineHeading{gap:9px}:where(:root.ps-rotated) .mineIcon{width:37px;height:37px}:where(:root.ps-rotated) .bigNumber{font-size:28px}:where(:root.ps-rotated) .taskRow{padding:11px 0}:where(:root.ps-rotated) .rowMeta{gap:4px}:where(:root.ps-rotated) .overlay{padding:0;align-items:stretch}:where(:root.ps-rotated) .drawer{max-height:calc(100 * var(--ps-dvh, 1dvh));border-radius:0}:where(:root.ps-rotated) .drawerHead{padding:12px 16px}:where(:root.ps-rotated) .readDetail,:where(:root.ps-rotated) .drawerForm{padding:16px 16px 35px}:where(:root.ps-rotated) .heading{align-items:center}:where(:root.ps-rotated) .sync{font-size:10px}:where(:root.ps-rotated) .legend{gap:6px 10px}:where(:root.ps-rotated) .menuList{padding:0 15px}:where(:root.ps-rotated) .historyList{padding:4px 14px}}
+.taskGroup>h3{display:flex;justify-content:space-between;align-items:center;color:var(--teal);font-size:13px;font-weight:700;background:#252b42;padding:10px 12px;border-radius:7px;margin:12px 0 0}.taskGroup>h3 span{color:var(--muted);font-weight:600}.taskGroup .taskRow:nth-child(2){border-top:0}.taskGroup:last-child{padding-bottom:3px}
+.originPanel{background:#1d2137;border:1px solid var(--line);border-radius:11px;padding:14px;display:grid;gap:10px;overflow-wrap:anywhere}.originPanel h4{font-size:14px;font-weight:650;margin:0}.originPanel p{white-space:pre-wrap}.originBadge{display:inline-flex;align-self:start;justify-self:start;background:#24483b;color:#b4efce;font-size:12px;font-weight:650;border-radius:6px;padding:4px 8px}.pendingOrigin{background:#4a3925;color:#ffd891}.originFacts{margin:0;display:grid;gap:8px}.originFacts>div{border-bottom:1px solid var(--line);padding-bottom:7px}.originFacts dt{color:var(--muted);font-size:12px}.originFacts dd{margin:2px 0 0;font-size:14px;white-space:pre-wrap}.originPanel label{margin-top:8px}
+.auditShortcut{border-color:#8c7355;background:#342b29}.auditReasons{font-size:13px;color:#ffd891;padding:0 12px 12px;line-height:1.45}.auditReasons p+p{margin-top:5px}
+/* Checklist: progress directly in the list, expanded concrete evidence in detail. */
+.itemProgress{margin-top:11px;display:grid;gap:5px;width:100%;min-width:0}
+.progressLabel{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.81rem;color:var(--muted);font-weight:550}
+.progressLabel strong{font-size:.92rem;color:var(--teal);font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.taskTrack{height:8px;background:#282b40;border-radius:20px;overflow:hidden}
+.taskTrack>div{height:100%;background:#56bf90;border-radius:20px;transition:width .2s ease}
+.progressStale .taskTrack>div{background:repeating-linear-gradient(135deg,#ffd891 0,#ffd891 5px,#8c7355 5px,#8c7355 10px)}
+.progressStale .progressLabel strong,.progressWarning{color:#ffd891}
+.progressWarning{font-size:.75rem;line-height:1.3}
+.checklistPanel{background:#1d2137;border:1px solid #454867;border-radius:14px;padding:17px;display:grid;gap:13px;min-width:0}
+.checklistPanel h2{font-size:1.15rem}
+.detailProgress{margin-top:0;gap:7px}.detailProgress .progressLabel{font-size:.9rem}.detailProgress .progressLabel strong{font-size:1.55rem}
+.detailProgress .taskTrack{height:11px}
+.stepSection{border-top:1px solid #454867;padding-top:12px;display:grid;gap:0}
+.stepSection h3{display:flex;justify-content:space-between;align-items:center;font-size:.94rem;padding-bottom:7px}
+.stepSection h3 span{color:var(--muted);font-variant-numeric:tabular-nums}
+.stepRow{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #282b40}
+.stepRow:last-child{border-bottom:0;padding-bottom:0}
+.stepIcon{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:.9rem;font-weight:700}
+.stepBody{flex:1;min-width:0}.stepTitle{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stepTitle b{font-size:.9rem;line-height:1.35;overflow-wrap:anywhere}
+.stepBadge{font-size:.73rem;border-radius:5px;padding:2px 6px;font-weight:650;line-height:1.35}
+.stepIcon.done,.stepBadge.done{background:#24483b;color:#b4efce}
+.stepIcon.doing,.stepBadge.doing{background:#283c60;color:#b8dcff}
+.stepIcon.verify,.stepBadge.verify{background:#3e2d56;color:#dcc2ff}
+.stepIcon.waiting,.stepBadge.waiting{background:#282b40;color:#d3c7eb}
+.stepIcon.blocked,.stepBadge.blocked{background:#512b35;color:#ffb0ac}
+.stepBody p{font-size:.83rem;color:#c6c5dc;line-height:1.45;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.checklistHint{font-size:.78rem;color:var(--muted);line-height:1.4}
+.checklistEdit .sectionHead{margin:0}.stepEdit{display:grid;gap:9px;background:#191d31;padding:13px;border:1px solid var(--line);border-radius:9px}.stepEditHead{display:flex;gap:6px;align-items:flex-start}.stepEditHead label{flex:1;min-width:0}.checklistEdit>.secondary{justify-self:start}
+@media(max-width:600px){:where(:root:not(.ps-rotated)) .checklistPanel{padding:14px}:where(:root:not(.ps-rotated)) .stepTitle b{font-size:.9rem}:where(:root:not(.ps-rotated)) .taskRow{padding-top:14px;padding-bottom:14px}}
+@media(max-height:600px){:where(:root.ps-rotated) .checklistPanel{padding:14px}:where(:root.ps-rotated) .stepTitle b{font-size:.9rem}:where(:root.ps-rotated) .taskRow{padding-top:14px;padding-bottom:14px}}
+
+/* Panáček a stín · pracovní systém V2. Pouze pracovní rozhraní. */
+:root{--ps-bg:#101324;--ps-surface:#191d31;--ps-panel:#222438;--ps-raised:#302442;--ps-border:#454867;--ps-border-strong:#77729b;--ps-text:#f7f4ff;--ps-muted:#c6c5dc;--ps-primary:#ffd891;--ps-primary-ink:#271d2d;--ps-violet:#c6a9f4;--ps-mint:#aeece4;--ps-danger:#ff9b9b;--ps-radius:12px;--ps-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.ps-workspaces{position:relative;flex:0 0 auto;margin:0!important;align-self:center;z-index:24;font:650 14px/1.3 var(--ps-font);color:var(--ps-text);min-width:0}
+.ps-workspaces>summary,.ps-panel-toggle{list-style:none;display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:44px;background:var(--ps-raised);color:var(--ps-primary);border:1px solid var(--ps-border-strong);border-radius:8px;padding:8px 12px;cursor:pointer;font:650 14px/1.25 var(--ps-font);white-space:nowrap;margin:0}
+.ps-workspaces>summary::-webkit-details-marker{display:none}.ps-workspaces>summary>span{font-size:20px;line-height:1}.ps-workspaces[open]>summary,.ps-panel-toggle[aria-expanded=true]{background:var(--ps-primary);color:var(--ps-primary-ink);border-color:var(--ps-primary)}
+.ps-workspace-links{position:absolute;right:0;top:calc(100% + 6px);display:grid;gap:4px;padding:8px;min-width:220px;width:max-content;max-width:calc(calc(100 * var(--ps-vw, 1vw)) - 24px);max-height:min(calc(65 * var(--ps-dvh, 1dvh)),400px);overflow:auto;background:var(--ps-panel);border:1px solid var(--ps-border-strong);border-radius:12px;box-shadow:0 12px 30px #080918a6}
+.ps-workspace-links>a{display:flex!important;align-items:center;min-height:40px;padding:8px 10px;border:1px solid transparent;border-radius:8px;font:600 14px/1.3 var(--ps-font);text-decoration:none!important;color:var(--ps-text);background:transparent;white-space:normal;margin:0}
+.ps-workspace-links>a:hover{background:#39304a}.ps-workspace-links>a[aria-current=page]{background:var(--ps-primary);border-color:var(--ps-primary);color:var(--ps-primary-ink)}
+.ps-workspaces :focus-visible,.ps-panel-toggle:focus-visible{outline:2px solid var(--ps-primary);outline-offset:2px}
+.ps-panel-toggle{display:none!important}.ps-panel-toggle[hidden],.ps-workspace-links[hidden]{display:none!important}
+@media(max-width:800px){:where(:root:not(.ps-rotated)) .ps-workspaces>summary{min-height:40px;padding:6px 9px;font-size:13px}:where(:root:not(.ps-rotated)) .ps-panel-toggle{display:inline-flex!important}:where(:root:not(.ps-rotated)) .ps-workspace-links{max-height:calc(70 * var(--ps-dvh, 1dvh))}}
+@media(max-height:800px){:where(:root.ps-rotated) .ps-workspaces>summary{min-height:40px;padding:6px 9px;font-size:13px}:where(:root.ps-rotated) .ps-panel-toggle{display:inline-flex!important}:where(:root.ps-rotated) .ps-workspace-links{max-height:calc(70 * var(--ps-dvh, 1dvh))}}
+@media(max-height:520px) and (orientation:landscape){:where(:root:not(.ps-rotated)) .ps-workspaces>summary{min-height:38px;padding:5px 9px}:where(:root:not(.ps-rotated)) .ps-panel-toggle{display:inline-flex!important;min-height:38px;padding:5px 9px}:where(:root:not(.ps-rotated)) .ps-workspace-links{max-height:calc(calc(100 * var(--ps-dvh, 1dvh)) - 60px)}}
+@media(max-width:520px) and (orientation:portrait){:where(:root.ps-rotated) .ps-workspaces>summary{min-height:38px;padding:5px 9px}:where(:root.ps-rotated) .ps-panel-toggle{display:inline-flex!important;min-height:38px;padding:5px 9px}:where(:root.ps-rotated) .ps-workspace-links{max-height:calc(calc(100 * var(--ps-dvh, 1dvh)) - 60px)}}
+
+:root{color-scheme:dark;--ink:var(--ps-text);--muted:var(--ps-muted);--line:var(--ps-border);--paper:var(--ps-bg);--teal:var(--ps-primary);--soft:var(--ps-panel)}body{font:16px/1.5 var(--ps-font)}.appHeader{background:#1a1725}.headerInner{max-width:none;min-height:56px}.mainNav{background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:12px;max-width:none;min-width:0}.mainNav button{font-size:14px;min-height:44px;border:1px solid transparent;border-radius:8px}.mainNav button.selected,.segmented button.selected{background:var(--ps-primary);color:var(--ps-primary-ink);border-color:var(--ps-primary)}.content{max-width:1100px;width:100%;min-width:0}.primary{background:var(--ps-primary);color:var(--ps-primary-ink);border-color:var(--ps-primary)}.secondary,.iconBtn,.uploadBtn{border-color:var(--ps-border)}.search input,.filterGrid select,.drawerForm :is(input,textarea,select){font-size:16px;min-width:0}.panel,.drawer,.areaTile,.areaShortcut{border-color:var(--ps-border)}.taskRow:focus-visible{outline:2px solid var(--ps-primary);outline-offset:2px}.stepTitle,.progressHeadline{color:var(--ps-text)}
+@media(min-width:1050px) and (min-height:521px){:where(:root:not(.ps-rotated)) .appShell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:start;max-width:1700px;margin:auto}:where(:root:not(.ps-rotated)) .appHeader{grid-column:1/-1}:where(:root:not(.ps-rotated)) .mainNav{grid-column:1;position:sticky;top:76px;display:grid;gap:6px;margin:6px 0 0 14px;padding:10px}:where(:root:not(.ps-rotated)) .mainNav button{justify-content:flex-start}:where(:root:not(.ps-rotated)) .content{grid-column:2;padding:12px 22px 65px}:where(:root:not(.ps-rotated)) .overlay{justify-content:flex-end;align-items:stretch;padding:0}:where(:root:not(.ps-rotated)) .drawer{width:min(650px,calc(86 * var(--ps-vw, 1vw)));max-width:100%;max-height:calc(100 * var(--ps-dvh, 1dvh));height:calc(100 * var(--ps-dvh, 1dvh));border-radius:12px 0 0 12px}}
+@media(min-height:1050px) and (min-width:521px){:where(:root.ps-rotated) .appShell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:start;max-width:1700px;margin:auto}:where(:root.ps-rotated) .appHeader{grid-column:1/-1}:where(:root.ps-rotated) .mainNav{grid-column:1;position:sticky;top:76px;display:grid;gap:6px;margin:6px 0 0 14px;padding:10px}:where(:root.ps-rotated) .mainNav button{justify-content:flex-start}:where(:root.ps-rotated) .content{grid-column:2;padding:12px 22px 65px}:where(:root.ps-rotated) .overlay{justify-content:flex-end;align-items:stretch;padding:0}:where(:root.ps-rotated) .drawer{width:min(650px,calc(86 * var(--ps-vw, 1vw)));max-width:100%;max-height:calc(100 * var(--ps-dvh, 1dvh));height:calc(100 * var(--ps-dvh, 1dvh));border-radius:12px 0 0 12px}}
+@media(max-width:1049px),(max-height:520px) and (orientation:landscape){:where(:root:not(.ps-rotated)) .appHeader{position:static}:where(:root:not(.ps-rotated)) .mainNav{margin:5px 10px;justify-content:space-around;overflow-x:auto;padding:3px;gap:3px}:where(:root:not(.ps-rotated)) .mainNav button{flex:1;padding:6px;white-space:nowrap}:where(:root:not(.ps-rotated)) .content{padding:10px 14px 48px}:where(:root:not(.ps-rotated)) .headerInner{padding:8px 12px;min-height:48px}:where(:root:not(.ps-rotated)) .overlay{padding:0;align-items:stretch}:where(:root:not(.ps-rotated)) .drawer{max-height:calc(100 * var(--ps-dvh, 1dvh))}}
+@media(max-height:1049px),(max-width:520px) and (orientation:portrait){:where(:root.ps-rotated) .appHeader{position:static}:where(:root.ps-rotated) .mainNav{margin:5px 10px;justify-content:space-around;overflow-x:auto;padding:3px;gap:3px}:where(:root.ps-rotated) .mainNav button{flex:1;padding:6px;white-space:nowrap}:where(:root.ps-rotated) .content{padding:10px 14px 48px}:where(:root.ps-rotated) .headerInner{padding:8px 12px;min-height:48px}:where(:root.ps-rotated) .overlay{padding:0;align-items:stretch}:where(:root.ps-rotated) .drawer{max-height:calc(100 * var(--ps-dvh, 1dvh))}}
+@media(max-width:600px){:where(:root:not(.ps-rotated)) .brand small{font-size:11px}:where(:root:not(.ps-rotated)) .ps-workspaces>summary{font-size:0;padding:7px 10px;gap:0}:where(:root:not(.ps-rotated)) .ps-workspaces>summary>span{font-size:22px}:where(:root:not(.ps-rotated)) .headerActions{gap:4px}:where(:root:not(.ps-rotated)) .headerInner{gap:6px}:where(:root:not(.ps-rotated)) .headerInner .brand{min-width:0}:where(:root:not(.ps-rotated)) .headerInner .brand b{font-size:14px}:where(:root:not(.ps-rotated)) .headerInner .brandmark{width:28px;height:28px}:where(:root:not(.ps-rotated)) .headerInner .brandmark span{left:6px;top:5px}:where(:root:not(.ps-rotated)) .headerInner .brandmark span+span{left:15px}:where(:root:not(.ps-rotated)) .content{padding-inline:10px}:where(:root:not(.ps-rotated)) .mainNav button{font-size:13px}}
+@media(max-height:600px){:where(:root.ps-rotated) .brand small{font-size:11px}:where(:root.ps-rotated) .ps-workspaces>summary{font-size:0;padding:7px 10px;gap:0}:where(:root.ps-rotated) .ps-workspaces>summary>span{font-size:22px}:where(:root.ps-rotated) .headerActions{gap:4px}:where(:root.ps-rotated) .headerInner{gap:6px}:where(:root.ps-rotated) .headerInner .brand{min-width:0}:where(:root.ps-rotated) .headerInner .brand b{font-size:14px}:where(:root.ps-rotated) .headerInner .brandmark{width:28px;height:28px}:where(:root.ps-rotated) .headerInner .brandmark span{left:6px;top:5px}:where(:root.ps-rotated) .headerInner .brandmark span+span{left:15px}:where(:root.ps-rotated) .content{padding-inline:10px}:where(:root.ps-rotated) .mainNav button{font-size:13px}}
+
+
+@media(min-width:1050px) and (min-height:521px){:where(:root:not(.ps-rotated)) .mainNav{justify-content:stretch;justify-items:stretch}:where(:root:not(.ps-rotated)) .mainNav button{width:100%}}
+
+
+@media(min-height:1050px) and (min-width:521px){:where(:root.ps-rotated) .mainNav{justify-content:stretch;justify-items:stretch}:where(:root.ps-rotated) .mainNav button{width:100%}}
+
+/* The workbench owns the logical viewport. Only its document pane scrolls. */
+html body, :root.ps-rotated #ps-app-scroll {overflow:hidden!important}
+body .appShell {
+ display:flex;flex-direction:column;align-items:stretch;gap:0;
+ width:100%;max-width:none;height:var(--ps-app-height,100dvh);
+ padding:var(--ps-safe-top) var(--ps-safe-right) var(--ps-safe-bottom) var(--ps-safe-left);
+ box-sizing:border-box;overflow:hidden;
+}
+.centerWorkspace > main.content {
+ flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:1460px;
+ margin:0 auto;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+}
+.appShell .overlay {z-index:90}
+.centerBar strong {font:700 15px system-ui;color:#ffd891;padding-inline:8px;white-space:nowrap}
+.centerBar .ps-workbench-tools {justify-content:safe center}
+.centerBar .ps-workbench-tool:focus-visible {outline:2px solid #ffdc93;outline-offset:-3px}
+.appShell :is(input,textarea,select){font-size:16px}
+.appShell .centerBar button.ps-workbench-tool.ps-workbench-primary {
+ background:#ffd891!important;color:#261f32!important;border-color:#ffe2ae!important;
+}
+.appShell{container-type:inline-size}
+@container (max-width:850px){.centerBar strong{display:none}}
+@container (max-width:610px){.centerBar button span{display:none}}
+.centerWorkspace{display:flex;flex:1;min-height:0;min-width:0}
+.centerRail{display:none}
+@container (min-width:1050px){
+ .centerRail{display:flex;flex-direction:column;flex:0 0 230px;overflow:auto;overscroll-behavior:contain;background:#191d31;border-right:1px solid #454867;padding:12px;gap:4px}
+ .centerRail strong{color:#ffd891;padding:8px;font-size:14px}
+ .centerRail button{display:flex;align-items:center;gap:8px;min-height:36px;flex-shrink:0;padding:8px;text-align:left;background:transparent;border:1px solid transparent;border-radius:9px;font:550 14px/1.3 system-ui}
+ .centerRail svg{flex:none}
+ .centerRail button:is(:hover,:focus-visible){background:#302442;border-color:#ad9acc}
+ .centerRail button[aria-current]{background:#ffd891;color:#261f32}
+}
