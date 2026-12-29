@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),
 let client,game,source,last,frame
 const held=new Map(),actions={}
 function clear(){held.clear();for(const k of Object.keys(actions))delete actions[k]}
-function stop(){qaImage(null);closeBag();cancelAnimationFrame(frame);clear();stage.hidden=true;game=source=null}
+function stop(){gameAudio.stop();qaImage(null);closeBag();cancelAnimationFrame(frame);clear();stage.hidden=true;game=source=null}
 function fail(){stop();$('msg').textContent='Zkoušku nelze spustit. Ověř zálohu a přístup.'}
 async function busy(fn){
  const buttons=document.querySelectorAll('main button')
@@ -48,6 +48,7 @@ $('restart').onclick=()=>{try{run()}catch{fail()}}
 function run(){
  closeBag()
  cancelAnimationFrame(frame);clear()
+ gameAudio.stop()
  game=new EditorLevelRuntime(source)
  stage.hidden=false;last=performance.now();frame=requestAnimationFrame(draw)
 }
@@ -69,6 +70,7 @@ function draw(now){
  const dt=Math.min(.08,(now-last)/1000);last=now
  const has=k=>[...held.values()].includes(k)
  if(!game.won&&!game.lost&&$('bag').hidden)stepGameFrame(game,dt,{left:has('left'),right:has('right'),down:has('down'),up:has('up'),jumpHeld:has('jump')||has('up')},actions)
+ if(soundOn)gameAudio.update(game,game.won||game.lost||!$("bag").hidden)
  for(const k of Object.keys(actions))delete actions[k]
  const h=600,w=Math.round(h*stage.clientWidth/stage.clientHeight)
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -129,4 +131,12 @@ $('openBag').onclick=()=>{
  $('bag').hidden=false
 }
 $('closeBag').onclick=closeBag
+let soundOn=false
+$('sound').onclick=()=>{
+ soundOn=!soundOn
+ $('sound').setAttribute('aria-pressed',String(soundOn))
+ $('sound').textContent=soundOn?'Zvuk zap.':'Zvuk vyp.'
+ if(soundOn)gameAudio.unlock()
+ else gameAudio.stop()
+}
 
