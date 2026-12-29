@@ -59,7 +59,7 @@ for(const [key,text] of Object.entries({left:'←',right:'→',down:'↓',up:'�
  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>held.delete(e.pointerId)
  document.querySelector('nav').append(b)
 }
-const keys={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',Space:'jump',KeyE:'use',KeyS:'switch',KeyL:'climb',KeyF:'throw'}
+const keys={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',Space:'jump',KeyE:'use',KeyA:'left',KeyD:'right',KeyC:'slide',ShiftLeft:'slide',ShiftRight:'slide',KeyS:'wand',KeyQ:'switch',KeyT:'anchor',KeyW:'climb',KeyL:'climb',KeyF:'throw'}
 addEventListener('keydown',e=>{if(game&&$('bag').hidden&&keys[e.code]){e.preventDefault();if(!e.repeat)press(e.code,keys[e.code])}})
 addEventListener('keyup',e=>held.delete(e.code))
 addEventListener('blur',clear)
