@@ -140,3 +140,30 @@ $('sound').onclick=()=>{
  else gameAudio.stop()
 }
 
+const sliders=[]
+for(const [channel,title,initial] of [['effects','Efekty',80],['ambient','Prostředí',65],['weather','Počasí',17]]){
+ const label=document.createElement('label'),value=document.createElement('output'),range=document.createElement('input')
+ range.type='range'
+ range.min='0'
+ range.max='100'
+ range.id='mix-'+channel
+ range.setAttribute('aria-label',title)
+ label.htmlFor=range.id
+ label.append(title,value,range)
+ document.querySelector('#mix div').append(label)
+ function display(n){
+  range.value=String(n)
+  value.textContent=range.value+' %'
+  range.setAttribute('aria-valuetext',value.textContent)
+ }
+ const saved=gameAudio.mix[channel]
+ display(Number.isFinite(saved)?saved:initial)
+ gameAudio.mix[channel]=range.valueAsNumber
+ range.oninput=()=>{
+  display(range.valueAsNumber)
+  gameAudio.setVolume(channel,range.valueAsNumber)
+ }
+ sliders.push(()=>{display(initial);range.oninput()})
+}
+$('defaults').onclick=()=>sliders.forEach(reset=>reset())
+
