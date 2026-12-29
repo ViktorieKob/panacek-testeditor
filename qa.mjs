@@ -1,9 +1,10 @@
 import {connect} from './pages-cloud.mjs?v=4'
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),stage=document.querySelector('section')
+const art=SceneArt.gate(canvas)
 let client,game,source,last,frame
 const held=new Map(),actions={}
 function clear(){held.clear();for(const k of Object.keys(actions))delete actions[k]}
-function stop(){gameAudio.stop();qaImage(null);closeBag();cancelAnimationFrame(frame);clear();stage.hidden=true;game=source=null}
+function stop(){art.abort();gameAudio.stop();qaImage(null);closeBag();cancelAnimationFrame(frame);clear();stage.hidden=true;game=source=null}
 function fail(){stop();$('msg').textContent='Zkoušku nelze spustit. Ověř zálohu a přístup.'}
 async function busy(fn){
  const buttons=document.querySelectorAll('main button')
@@ -50,7 +51,7 @@ function run(){
  cancelAnimationFrame(frame);clear()
  gameAudio.stop()
  game=new EditorLevelRuntime(source)
- stage.hidden=false;last=performance.now();frame=requestAnimationFrame(draw)
+ art.cover();stage.hidden=false;last=performance.now();frame=requestAnimationFrame(draw)
 }
 function press(id,key){held.set(id,key);actions[key+'Pressed']=true}
 for(const [key,text] of Object.entries({left:'←',right:'→',down:'↓',up:'↑',switch:'Stín',climb:'Lano',anchor:'Kotva',throw:'Hod',wand:'Hůlka',slide:'Skluz',use:'Použít',jump:'Skok'})){
@@ -68,14 +69,16 @@ document.addEventListener('visibilitychange',clear)
 function draw(now){
  try{
  const dt=Math.min(.08,(now-last)/1000);last=now
+ const ready=art.ready(game)
  const has=k=>[...held.values()].includes(k)
- if(!game.won&&!game.lost&&$('bag').hidden)stepGameFrame(game,dt,{left:has('left'),right:has('right'),down:has('down'),up:has('up'),jumpHeld:has('jump')||has('up')},actions)
- if(soundOn)gameAudio.update(game,game.won||game.lost||!$("bag").hidden)
+ if(ready&&!game.won&&!game.lost&&$('bag').hidden)stepGameFrame(game,dt,{left:has('left'),right:has('right'),down:has('down'),up:has('up'),jumpHeld:has('jump')||has('up')},actions)
+ if(soundOn)gameAudio.update(game,!ready||game.won||game.lost||!$("bag").hidden)
  for(const k of Object.keys(actions))delete actions[k]
  const h=600,w=Math.round(h*stage.clientWidth/stage.clientHeight)
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  const level=game.level,camera={x:Math.max(0,Math.min(level.width-w,game.actor.x-w*.4)),y:Math.max(0,Math.min(level.height-h,game.actor.y-h*.62))}
  const view={...camera,w,h}
+ art.begin(game)
  drawLevelBackground(ctx,w,h,camera,level.setting,1,level)
  ctx.save()
  try{
@@ -84,6 +87,7 @@ function draw(now){
  drawEditorWeather(ctx,level,view,game.time,{runtime:game})
  drawEditorLighting(ctx,level,view,game.time,{runtime:game})
  }finally{ctx.restore()}
+ art.end()
  $('state').textContent=game.won?'Dokončeno':game.lost?'Konec hry':'TEST · '+Math.floor(game.time)+' s'
  frame=requestAnimationFrame(draw)
  }catch(e){fail();throw e}
@@ -140,6 +144,7 @@ $('sound').onclick=()=>{
  else gameAudio.stop()
 }
 
+if(document.querySelector("#mix div")){
 const sliders=[]
 for(const [channel,title,initial] of [['effects','Efekty',80],['ambient','Prostředí',65],['weather','Počasí',17]]){
  const label=document.createElement('label'),value=document.createElement('output'),range=document.createElement('input')
@@ -166,4 +171,5 @@ for(const [channel,title,initial] of [['effects','Efekty',80],['ambient','Prost�
  sliders.push(()=>{display(initial);range.oninput()})
 }
 $('defaults').onclick=()=>sliders.forEach(reset=>reset())
+}
 
